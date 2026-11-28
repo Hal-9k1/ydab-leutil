@@ -1,8 +1,24 @@
 MAKEFLAGS += --no-builtin-rules --no-builtin-variables
 
-CXX := g++
+CXX :=
+LD :=
+NM :=
+OBJCOPY :=
 
 include Makefile.localconfig
+
+ifndef CXX
+  CXX := g++
+endif
+ifndef LD
+  LD := $(CXX:g++=ld)
+endif
+ifndef NM
+  NM := $(CXX:g++=nm)
+endif
+ifndef OBJCOPY
+  OBJCOPY := $(CXX:g++=objcopy)
+endif
 
 ifdef DEBUG
   debug_defs := DEBUG _DEBUG
@@ -19,6 +35,12 @@ endif
 # Equality function
 eq = $(and $(findstring $(1),$(2)),$(findstring $(2),$(1)))
 
+
+# Resource files
+# Also add built resources manually and remove their sources
+res := $(filter-out %.hpp %.o,$(wildcard res/*))
+# Resource headers (needed for generate_dep.sh)
+resh := $(addsuffix .hpp,$(res))
 # Source files
 src := $(wildcard *.cpp)
 # Source headers (needed for generate_dep.sh)
@@ -51,9 +73,38 @@ leutil: $(obj)
 $(obj): %.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c -o $@ $< -I.
 
+# Build resource headers as needed by deps
+# Note binary_FILE_size is meaningless with position independent linking
+resh_template := $\
+	\#ifndef FILE_HPP\n$\
+	\#define FILE_HPP\n$\
+  extern char *_binary_FILE_start;\n$\
+	extern char *_binary_FILE_end;\n$\
+	const char *pResourceFile_FILE = reinterpret_cast<const char *>(&_binary_FILE_start);\n$\
+	const unsigned int resourceLength_FILE = reinterpret_cast<const char *>(&_binary_FILE_end)$\
+	- reinterpret_cast<const char *>(&_binary_FILE_start);\n$\
+	\#endif
+res/%.hpp: res/%.o
+	echo -e '$(subst FILE,$(shell echo $(<:.o=) | tr ./ _),$(resh_template))' > $@
+
+# Build resource objects as needed by resh rule
+# --leading-underscore is seemingly ignored, so also check if we need to append one
+res/%.o: res/%
+	$(LD) -r -b binary -o $@ $<
+	case `$(NM) --demangle --format=just-symbols $@ | head -1` in \
+		_*) \
+			;; \
+		*) \
+			$(OBJCOPY) --prefix-symbols=_ $@ \
+			;; \
+	esac
+# Don't delete res/*.o because they're needed for linking, even though 'all' doesn't have a
+# dependency on them (figuring out which are needed by included headers would be a pain):
+.NOTINTERMEDIATE: res/%.o
+
 # Deletes all generated files
 clean:
-	rm -rf javas $(obj) $(dep)
+	rm -rf javas $(obj) $(wildcard res/*.hpp) $(wildcard res/*.o) $(dep)
 
 test:
 	./leutil
