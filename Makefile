@@ -33,7 +33,8 @@ defs := $(debug_defs)
 CXXFLAGS := $(warnings) $(debug_cxx_flags) $(addprefix -D,$(defs)) -std=c++17 \
   $(shell pkg-config --cflags gtk4)
 # Linker flags
-LDFLAGS := $(shell pkg-config --libs gtk4)
+LDFLAGS :=
+LDLIBS := $(shell pkg-config --libs gtk4)
 
 .PHONY: all clean test
 all: leutil
@@ -54,9 +55,8 @@ $(obj): %.o: %.cpp
 clean:
 	rm -rf javas $(obj) $(dep)
 
-# Runs unit tests
-test: tests
-	echo Not implemented >&2 && false
+test:
+	./leutil
 
 # Existing dependency files have rules to update themselves. This also directs make to build
 # missing dep files.
