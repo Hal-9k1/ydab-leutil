@@ -4,37 +4,60 @@
     <property name="title">Yonder Astrobio LEUtil</property>
     <property name="default-width">600</property>
     <property name="default-height">400</property>
+    <child type="titlebar">
+      <object class="GtkHeaderBar" id="header">
+        <child type="end">
+          <object class="GtkMenuButton" id="menuBtn">
+            <property name="direction">none</property>
+          </object>
+        </child>
+      </object>
+    </child>
     <child>
-      <object id="grid" class="GtkGrid">
+      <object class="GtkBox">
         <child>
-          <object id="button1" class="GtkButton">
-            <property name="label">Button 1</property>
-            <layout>
-              <property name="column">0</property>
-              <property name="row">0</property>
-            </layout>
+          <object id="navpane" class="GtkRevealer">
+            <property name="transition-type">slide-right</property>
+            <child>
+              <object class="GtkScrolledWindow">
+                <child>
+                  <object class="GtkListBox" id="navpane-items">
+                    <property name="selection-mode">none</property>
+                  </object>
+                </child>
+              </object>
+            </child>
           </object>
         </child>
         <child>
-          <object id="button2" class="GtkButton">
-            <property name="label">Button 2</property>
-            <layout>
-              <property name="column">1</property>
-              <property name="row">0</property>
-            </layout>
-          </object>
-        </child>
-        <child>
-          <object id="quit" class="GtkButton">
-            <property name="label">Quit</property>
-            <layout>
-              <property name="column">0</property>
-              <property name="row">1</property>
-              <property name="column-span">2</property>
-            </layout>
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <child>
+              <object id="quit" class="GtkButton">
+                <property name="label">Quit</property>
+              </object>
+            </child>
           </object>
         </child>
       </object>
     </child>
   </object>
+  <menu id="menu">
+    <section>
+      <item>
+        <attribute name="label">Configure spectrometer...</attribute>
+        <attribute name="action">app.specConfig</attribute>
+      </item>
+      <item>
+        <attribute name="label">Toggle navigation pane</attribute>
+        <attribute name="action">app.toggleNavPane</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
+        <attribute name="label">Quit</attribute>
+        <attribute name="action">app.quit</attribute>
+      </item>
+    </section>
+  </menu>
 </interface>

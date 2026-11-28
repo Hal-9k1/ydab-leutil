@@ -18,5 +18,7 @@ void Lifecycle::init()
     G_CALLBACK(gtk_window_close),
     loader["window"]
   );
+  gtk_menu_button_set_menu_model(GTK_MENU_BUTTON(loader["menuBtn"]), G_MENU_MODEL(loader["menu"]));
   gtk_widget_set_visible(GTK_WIDGET(loader["window"]), true);
+  gtk_revealer_set_reveal_child(loader["navpane"], true);
 }
