@@ -1,15 +1,22 @@
 #include <gtk/gtk.h>
 
+#include "Lifecycle.hpp"
+#include "UILoader.hpp"
+#include "res/hellobtns.ui.hpp"
+
 Lifecycle::Lifecycle(GtkApplication *app)
   : app(app)
 { }
 
 void Lifecycle::init()
 {
-  GtkWidget *window = gtk_application_window_new(app);
-  gtk_window_set_default_size(GTK_WINDOW(window), 800, 600);
-  GtkWidget *button = gtk_button_new_with_label("Hello, World!");
-  g_signal_connect_swapped(button, "clicked", G_CALLBACK(gtk_window_close), window);
-  gtk_window_set_child(GTK_WINDOW(window), button);
-  gtk_window_present(GTK_WINDOW(window));
+  UILoader loader(pResourceFile_res_hellobtns_ui, resourceLength_res_hellobtns_ui);
+  gtk_window_set_application(GTK_WINDOW(loader["window"]), app);
+  g_signal_connect_swapped(
+    GTK_WIDGET(loader["quit"]),
+    "clicked",
+    G_CALLBACK(gtk_window_close),
+    loader["window"]
+  );
+  gtk_widget_set_visible(GTK_WIDGET(loader["window"]), true);
 }

@@ -67,7 +67,7 @@ $(filter-out $(wildcard *.d),$(dep)): %.d: %.cpp
 	
 # Build executables
 leutil: $(obj)
-	$(CXX) $(CXXFLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) $^ $(wildcard res/*.o) $(LDLIBS) -o $@
 
 # Build source objects
 $(obj): %.o: %.cpp
@@ -85,7 +85,7 @@ resh_template := $\
 	- reinterpret_cast<const char *>(&_binary_FILE_start);\n$\
 	\#endif
 res/%.hpp: res/%.o
-	echo -e '$(subst FILE,$(shell echo $(<:.o=) | tr ./ _),$(resh_template))' > $@
+	printf '$(subst FILE,$(shell echo $(<:.o=) | tr ./ _),$(resh_template))' > $@
 
 # Build resource objects as needed by resh rule
 # --leading-underscore is seemingly ignored, so also check if we need to append one
@@ -106,7 +106,7 @@ res/%.o: res/%
 clean:
 	rm -rf javas $(obj) $(wildcard res/*.hpp) $(wildcard res/*.o) $(dep)
 
-test:
+test: leutil
 	./leutil
 
 # Existing dependency files have rules to update themselves. This also directs make to build

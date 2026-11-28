@@ -1,5 +1,7 @@
 #include <gtk/gtk.h>
 
+#include "Lifecycle.hpp"
+
 int main(int argc, char *argv[]) {
   // Create a new application
   GtkApplication *app = gtk_application_new(
