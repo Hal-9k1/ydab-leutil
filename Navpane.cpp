@@ -30,11 +30,13 @@ void Navpane::setWorkspace(Workspace &workspace)
 
 void Navpane::addProgram(const std::string &name)
 {
+  // TODO create and parent widget
   programsItems.emplace(name, widget);
 }
 
 void Navpane::addSpectrum(const std::string &name)
 {
+  // TODO create and parent widget
   spectraItems.emplace(name, widget);
 }
 

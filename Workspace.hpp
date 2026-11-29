@@ -4,6 +4,8 @@
 
 #include "ModelRepository.hpp"
 #include "UILoader.hpp"
+#include "SpectrumViewer.hpp"
+#include "ProgramEditor.hpp"
 
 class Navpane;
 
@@ -17,9 +19,9 @@ public:
 private:
   ModelRepository &models;
   Navpane &navpane;
+  SpectrumViewer viewer;
+  ProgramEditor editor;
   GtkStack *stack;
-  GtkWidget *viewer;
-  GtkDrawingArea *viewerCanvas;
-  GtkWidget *editor;
-  GtkDrawingArea *editorCanvas;
+  GtkWidget *viewerContainer;
+  GtkWidget *editorContainer;
 };
