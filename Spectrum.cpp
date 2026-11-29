@@ -1,0 +1,36 @@
+#include "Spectrum.hpp"
+
+#include <chrono>
+#include <ctime>
+#include <string>
+
+Spectrum::Spectrum(
+  const std::string &name,
+  const std::string &experimentId,
+  const std::string &programName
+) : name(name), experimentId(experimentId), programName(programName)
+{ }
+
+const std::string &Spectrum::getName() const
+{
+  return name;
+}
+
+const std::string &Spectrum::getExperimentId() const
+{
+  return experimentId;
+}
+
+const std::string &Spectrum::getProgramName() const
+{
+  return programName;
+}
+
+std::string createExperimentId()
+{
+  std::time_t tt = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
+  std::tm tp = *std::localtime(&tt);
+  char out[25];
+  std::strftime(out, 25, "%c", &tp);
+  return out;
+}

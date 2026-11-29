@@ -25,4 +25,6 @@ private:
   GtkStack *stack;
   GtkWidget *viewerContainer;
   GtkWidget *editorContainer;
+
+  int findNavpaneNode(const char *path, const char *name, GtkTreeIter &iter);
 };

@@ -5,5 +5,8 @@ class Program
 {
 public:
   Program(const std::string &name);
-  // TODO
+  const std::string &getName() const;
+
+private:
+  std::string name;
 };

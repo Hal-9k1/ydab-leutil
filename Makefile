@@ -29,7 +29,7 @@ else
 endif
 
 ifndef NOWARN
-  warnings := -Wall -Wextra -Werror
+  warnings := -Wall -Wextra -Werror -Wno-deprecated-declarations
 endif
 
 # Equality function

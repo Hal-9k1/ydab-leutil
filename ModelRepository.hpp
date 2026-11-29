@@ -8,10 +8,15 @@
 class ModelRepository
 {
 public:
-  Spectrum &createSpectrum(const std::string &nameHint);
+  Spectrum &createSpectrum(
+    const std::string &nameHint,
+    const std::string &experimentId,
+    const std::string &programName
+  );
   Program &createProgram(const std::string &nameHint);
   Spectrum &getSpectrum(const std::string &name);
   Program &getProgram(const std::string &name);
+  bool programExists(const std::string &name) const;
 
 private:
   std::unordered_map<std::string, Spectrum> spectra;

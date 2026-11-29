@@ -20,25 +20,8 @@
           <object id="navpane-revealer" class="GtkRevealer">
             <property name="transition-type">slide-right</property>
             <child>
-              <object id="navpane-stack" class="GtkStack">
-                <child>
-                  <object id="navpane-programs" class="GtkScrolledWindow">
-                    <child>
-                      <object class="GtkListBox" id="navpane-programs-items">
-                        <property name="selection-mode">none</property>
-                      </object>
-                    </child>
-                  </object>
-                </child>
-                <child>
-                  <object id="navpane-spectra" class="GtkScrolledWindow">
-                    <child>
-                      <object class="GtkListBox" id="navpane-spectra-items">
-                        <property name="selection-mode">none</property>
-                      </object>
-                    </child>
-                  </object>
-                </child>
+              <object id="navpane" class="GtkTreeView">
+                <property name="headers-visible">false</property>
               </object>
             </child>
           </object>
