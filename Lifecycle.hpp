@@ -1,5 +1,6 @@
 #pragma once
 #include <gtk/gtk.h>
+#include <memory>
 
 class Lifecycle
 {
@@ -9,4 +10,7 @@ public:
 
 private:
   GtkApplication *app;
+  ModelRepository models;
+  std::unique_ptr<Workspace> workspace;
+  std::unique_ptr<Navpane> navpane;
 };

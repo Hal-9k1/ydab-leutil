@@ -11,7 +11,7 @@ UILoader::~UILoader()
   g_object_unref(builder);
 }
 
-GObject *UILoader::operator[](const char *name)
+GObject *UILoader::operator[](const char *name) const
 {
   return gtk_builder_get_object(builder, name);
 }

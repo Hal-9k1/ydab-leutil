@@ -15,26 +15,79 @@
     </child>
     <child>
       <object class="GtkBox">
+        <!-- navpane -->
         <child>
-          <object id="navpane" class="GtkRevealer">
+          <object id="navpane-revealer" class="GtkRevealer">
             <property name="transition-type">slide-right</property>
             <child>
-              <object class="GtkScrolledWindow">
+              <object id="navpane-stack" class="GtkStack">
                 <child>
-                  <object class="GtkListBox" id="navpane-items">
-                    <property name="selection-mode">none</property>
+                  <object id="navpane-programs" class="GtkScrolledWindow">
+                    <child>
+                      <object class="GtkListBox" id="navpane-programs-items">
+                        <property name="selection-mode">none</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object id="navpane-spectra" class="GtkScrolledWindow">
+                    <child>
+                      <object class="GtkListBox" id="navpane-spectra-items">
+                        <property name="selection-mode">none</property>
+                      </object>
+                    </child>
                   </object>
                 </child>
               </object>
             </child>
           </object>
         </child>
+        <!-- workspace -->
         <child>
           <object class="GtkBox">
             <property name="orientation">vertical</property>
+            <!-- workspace tabs -->
             <child>
-              <object id="quit" class="GtkButton">
-                <property name="label">Quit</property>
+              <object id="workspace-tabs" class="GtkBox" />
+            </child>
+            <!-- workspace stack -->
+            <child>
+              <object id="workspace-stack" class="GtkStack">
+                <!-- spectrum viewer -->
+                <child>
+                  <object id="spectrum-viewer" class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <child>
+                      <!-- spectrum toolbar -->
+                      <object class="GtkBox">
+                        <child>
+                        </child>
+                      </object>
+                      <!-- spectrum canvas -->
+                      <object id="spectrum-canvas" class="GtkDrawingArea" />
+                    </child>
+                    <child>
+                    </child>
+                  </object>
+                </child>
+                <!-- program editor -->
+                <child>
+                  <object id="program-editor" class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <child>
+                      <!-- editor toolbar -->
+                      <object class="GtkBox">
+                        <child>
+                        </child>
+                      </object>
+                      <!-- editor canvas -->
+                      <object id="editor-canvas" class="GtkDrawingArea" />
+                    </child>
+                    <child>
+                    </child>
+                  </object>
+                </child>
               </object>
             </child>
           </object>

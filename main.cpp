@@ -3,7 +3,6 @@
 #include "Lifecycle.hpp"
 
 int main(int argc, char *argv[]) {
-  // Create a new application
   GtkApplication *app = gtk_application_new(
     "org.yonderdynamics.YdabLeutil",
     G_APPLICATION_DEFAULT_FLAGS

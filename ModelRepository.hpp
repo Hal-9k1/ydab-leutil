@@ -1,0 +1,18 @@
+#pragma once
+#include <vector>
+#include <unordered_map>
+#include "Spectrum.hpp"
+#include "Program.hpp"
+
+class ModelRepository
+{
+public:
+  Spectrum &createSpectrum(const std::string &nameHint);
+  Program &createProgram(const std::string &nameHint);
+  Spectrum &getSpectrum(const std::string &name);
+  Program &getProgram(const std::string &name);
+
+private:
+  std::unordered_map<std::string, Spectrum> spectra;
+  std::unordered_map<std::string, Program> programs;
+}
