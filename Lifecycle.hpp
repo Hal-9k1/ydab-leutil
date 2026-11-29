@@ -1,6 +1,9 @@
 #pragma once
 #include <gtk/gtk.h>
 #include <memory>
+#include "ModelRepository.hpp"
+#include "Workspace.hpp"
+#include "Navpane.hpp"
 
 class Lifecycle
 {
@@ -11,6 +14,6 @@ public:
 private:
   GtkApplication *app;
   ModelRepository models;
-  std::unique_ptr<Workspace> workspace;
-  std::unique_ptr<Navpane> navpane;
+  std::unique_ptr<Workspace> pWorkspace;
+  std::unique_ptr<Navpane> pNavpane;
 };

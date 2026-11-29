@@ -2,6 +2,10 @@
 #include <gtk/gtk.h>
 #include <string>
 #include <unordered_map>
+#include "ModelRepository.hpp"
+#include "UILoader.hpp"
+
+class Workspace;
 
 class Navpane
 {
@@ -9,8 +13,8 @@ public:
   Navpane(const UILoader &ui, ModelRepository &models);
   void selectProgram(const std::string &name);
   void setWorkspace(Workspace &workspace);
-  void addProgram(std::string &name);
-  void addSpectrum(std::string &name);
+  void addProgram(const std::string &name);
+  void addSpectrum(const std::string &name);
   void setVisible(bool visible);
 
 private:

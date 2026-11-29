@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <unordered_map>
+#include <string>
 #include "Spectrum.hpp"
 #include "Program.hpp"
 
@@ -15,4 +16,4 @@ public:
 private:
   std::unordered_map<std::string, Spectrum> spectra;
   std::unordered_map<std::string, Program> programs;
-}
+};

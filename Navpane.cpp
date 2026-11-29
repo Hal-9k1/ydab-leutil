@@ -2,6 +2,9 @@
 
 #include <gtk/gtk.h>
 #include <string>
+#include "ModelRepository.hpp"
+#include "Workspace.hpp"
+#include "UILoader.hpp"
 
 Navpane::Navpane(const UILoader &ui, ModelRepository &models)
   : models(models)
@@ -9,9 +12,9 @@ Navpane::Navpane(const UILoader &ui, ModelRepository &models)
   revealer = GTK_REVEALER(ui["navpane-revealer"]);
   stack = GTK_STACK(ui["navpane-stack"]);
   programs = GTK_WIDGET(ui["navpane-programs"]);
-  programsItemsContainer = GTK_LIST_BOX(ui["navpane-programs-items"]);
+  programsItemContainer = GTK_LIST_BOX(ui["navpane-programs-items"]);
   spectra = GTK_WIDGET(ui["navpane-spectra"]);
-  spectraItemsContainer = GTK_LIST_BOX(ui["navpane-spectra-items"]);
+  spectraItemContainer = GTK_LIST_BOX(ui["navpane-spectra-items"]);
 }
 
 void Navpane::selectProgram(const std::string &name)

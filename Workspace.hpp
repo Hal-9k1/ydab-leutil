@@ -3,8 +3,9 @@
 #include <string>
 
 #include "ModelRepository.hpp"
-#include "Navpane.hpp"
 #include "UILoader.hpp"
+
+class Navpane;
 
 class Workspace
 {

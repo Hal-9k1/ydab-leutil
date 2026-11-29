@@ -11,7 +11,7 @@ Spectrum &ModelRepository::createSpectrum(const std::string &nameHint)
   {
     name = nameHint + " (" + std::to_string(i++) + ")";
   }
-  return *spectra.emplace(name, name).get<0>();
+  return spectra.emplace(name, name).first->second;
 }
 
 Program &ModelRepository::createProgram(const std::string &nameHint)
@@ -22,7 +22,7 @@ Program &ModelRepository::createProgram(const std::string &nameHint)
   {
     name = nameHint + " (" + std::to_string(i++) + ")";
   }
-  return *programs.emplace(name, name).get<0>();
+  return programs.emplace(name, name).first->second;
 }
 
 Spectrum &ModelRepository::getSpectrum(const std::string &name)
