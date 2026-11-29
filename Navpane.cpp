@@ -8,30 +8,66 @@
 #include "Workspace.hpp"
 #include "UILoader.hpp"
 
+static bool eraseStringListItem(GtkStringList *list, const std::string &str)
+{
+  guint i = gtk_string_list_find(list, str.data());
+  if (i == G_MAXUINT)
+  {
+    return false;
+  }
+  gtk_string_list_splice(list, i, 1, nullptr);
+  return true;
+}
+
 Navpane::Navpane(const UILoader &ui, ModelRepository &models)
   : models(models)
 {
   revealer = GTK_REVEALER(ui["navpane-revealer"]);
-  navtree = GTK_TREE_VIEW(ui["navpane"]);
-  navtreeModel = gtk_tree_store_new(1, G_TYPE_STRING);
-  gtk_tree_view_set_model(navtree, GTK_TREE_MODEL(navtreeModel));
-}
-
-Navpane::~Navpane()
-{
-  g_object_unref(navtreeModel);
+  GtkListView *navtree = GTK_LIST_VIEW(ui["navpane"]);
+  navtreeModel.first = gtk_string_list_new(nullptr);
+  treeListModel = gtk_tree_list_model_new(
+    G_LIST_MODEL(navtreeModel.first),
+    false,
+    true,
+    +[](gpointer item, gpointer userdata)
+    {
+      return static_cast<Navpane *>(userdata)->onTreeListExploreChildren(item);
+    },
+    this,
+    nullptr
+  );
+  selModel = gtk_single_selection_new(G_LIST_MODEL(treeListModel));
+  GtkListItemFactory *itemFactory = gtk_signal_list_item_factory_new();
+  g_signal_connect(
+    itemFactory,
+    "setup",
+    G_CALLBACK(+[](GtkSignalListItemFactory *, GtkListItem *li, gpointer userdata)
+    {
+      return static_cast<Navpane *>(userdata)->onListItemSetup(li);
+    }),
+    this
+  );
+  g_signal_connect(
+    itemFactory,
+    "bind",
+    G_CALLBACK(+[](GtkSignalListItemFactory *, GtkListItem *li, gpointer userdata)
+    {
+      return static_cast<Navpane *>(userdata)->onListItemBind(li);
+    }),
+    this
+  );
+  gtk_list_view_set_model(navtree, GTK_SELECTION_MODEL(selModel));
+  gtk_list_view_set_factory(navtree, itemFactory);
 }
 
 void Navpane::selectProgram(const std::string &name)
 {
-  GtkTreeIter iter;
-  if (!findNavtreeNode("0", name.data(), iter, true))
-  {
-    throw std::runtime_error("Navpane::selectProgram: did not find node");
-  }
-  GtkTreePath *path = gtk_tree_model_get_path(GTK_TREE_MODEL(navtreeModel), &iter);
-  gtk_tree_view_set_cursor(navtree, path, nullptr, false);
-  g_free(path);
+  GtkTreeListRow *row = gtk_tree_list_model_get_child_row(
+    treeListModel,
+    gtk_string_list_find(navtreeModel.first, name.data())
+  );
+  gtk_single_selection_set_selected(selModel, gtk_tree_list_row_get_position(row));
+  g_free(row);
 }
 
 void Navpane::setWorkspace(Workspace &workspace)
@@ -41,92 +77,79 @@ void Navpane::setWorkspace(Workspace &workspace)
 
 void Navpane::addProgram(const std::string &name)
 {
-  GtkTreeIter iter;
-  // might exist already as a ghost program, addProgram just ensures the entry
-  // exists even with no spectra
-  if (!findNavtreeNode("0", name.data(), iter, true))
-  {
-    gtk_tree_store_append(navtreeModel, &iter, nullptr);
-    gtk_tree_store_set(navtreeModel, &iter, 0, name.data(), -1);
-  }
+  gtk_string_list_append(navtreeModel.first, name.data());
+  navtreeModel.second[name].first = gtk_string_list_new(nullptr);
 }
 
 void Navpane::deleteProgram(const std::string &name)
 {
-  GtkTreeIter iter;
-  if (!models.programExists(name))
+  guint i = gtk_string_list_find(navtreeModel.first, name.data());
+  if (i == G_MAXUINT)
   {
-    throw std::runtime_error("Navpane::deleteProgram: not a real Program");
+    throw std::runtime_error("Program not found");
   }
-  if (!findNavtreeNode("0", name.data(), iter, true))
-  {
-    throw std::runtime_error("Navpane::deleteProgram: did not find node");
-  }
-  gtk_tree_store_remove(navtreeModel, &iter);
+  gtk_string_list_remove(navtreeModel.first, i);
 }
 
 void Navpane::addSpectrum(const Spectrum &spectrum)
 {
-  GtkTreeIter program;
-  if (!findNavtreeNode("0", spectrum.getProgramName().data(), program, true))
+  if (gtk_string_list_find(navtreeModel.first, spectrum.getProgramName().data()) == G_MAXUINT)
   {
-    // orphaned spectrum, create a ghost program
-    gtk_tree_store_append(navtreeModel, &program, nullptr);
-    gtk_tree_store_set(navtreeModel, &program, 0, spectrum.getProgramName().data(), -1);
+    addProgram(spectrum.getProgramName());
   }
-  GtkTreeIter experiment;
-  bool foundExperiment = false;
-  if (gtk_tree_model_iter_children(GTK_TREE_MODEL(navtreeModel), &experiment, &program))
+  Tree<GtkStringList *> &experiments = navtreeModel.second.at(spectrum.getProgramName());
+  if (gtk_string_list_find(experiments.first, spectrum.getExperimentId().data()) == G_MAXUINT)
   {
-    char *firstExperimentPath = gtk_tree_model_get_string_from_iter(
-      GTK_TREE_MODEL(navtreeModel),
-      &experiment
-    );
-    foundExperiment = findNavtreeNode(
-      firstExperimentPath,
-      spectrum.getExperimentId().data(),
-      experiment,
-      false
-    );
-    g_free(firstExperimentPath);
+    gtk_string_list_append(experiments.first, spectrum.getExperimentId().data());
+    experiments.second[spectrum.getExperimentId()] = gtk_string_list_new(nullptr);
   }
-  if (!foundExperiment)
+  GtkStringList *spectra = experiments.second.at(spectrum.getExperimentId());
+  if (gtk_string_list_find(spectra, spectrum.getName().data()) != G_MAXUINT)
   {
-    // create one
-    gtk_tree_store_append(navtreeModel, &experiment, &program);
-    gtk_tree_store_set(navtreeModel, &experiment, 0, spectrum.getExperimentId().data(), -1);
+    throw std::runtime_error("Spectrum already added");
   }
-  GtkTreeIter spectrumIter;
-  gtk_tree_store_append(navtreeModel, &spectrumIter, &experiment);
-  gtk_tree_store_set(navtreeModel, &spectrumIter, 0, spectrum.getName().data(), -1);
+  gtk_string_list_append(spectra, spectrum.getName().data());
 }
 
-void Navpane::deleteSpectrum(const std::string &name)
+void Navpane::deleteSpectrum(const Spectrum &spectrum)
 {
-  GtkTreeIter spectrum;
-  if (!findNavtreeNode("0:0:0", name.data(), spectrum, true))
+  if (!navtreeModel.second.count(spectrum.getProgramName()))
   {
-    throw std::runtime_error("Navpane::deleteSpectrum: did not find node");
+    throw std::runtime_error("Spectrum has unknown program (including ghost programs)");
   }
-  GtkTreeIter experimentId;
-  gtk_tree_model_iter_parent(GTK_TREE_MODEL(navtreeModel), &experimentId, &spectrum);
-  gtk_tree_store_remove(navtreeModel, &spectrum);
-  if (gtk_tree_model_iter_n_children(GTK_TREE_MODEL(navtreeModel), &experimentId))
+  Tree<GtkStringList *> experiments = navtreeModel.second.at(spectrum.getProgramName());
+  if (!experiments.second.count(spectrum.getExperimentId()))
   {
-    return;
+    throw std::runtime_error("Spectrum has unknown experiment ID");
   }
-  GtkTreeIter program;
-  gtk_tree_model_iter_parent(GTK_TREE_MODEL(navtreeModel), &program, &experimentId);
-  gtk_tree_store_remove(navtreeModel, &experimentId);
-  char *programName;
-  gtk_tree_model_get(GTK_TREE_MODEL(navtreeModel), &program, 0, &programName, -1);
-  bool programExists = !models.programExists(programName);
-  g_free(programName);
-  if (gtk_tree_model_iter_n_children(GTK_TREE_MODEL(navtreeModel), &program) || !programExists)
+  GtkStringList *spectra = experiments.second.at(spectrum.getExperimentId());
+  if (!eraseStringListItem(spectra, spectrum.getName()))
+  {
+    throw std::runtime_error("Spectrum not found in experiment");
+  }
+  if (g_list_model_get_n_items(G_LIST_MODEL(spectra)))
   {
     return;
   }
-  gtk_tree_store_remove(navtreeModel, &program);
+  g_object_unref(spectra);
+  experiments.second.erase(spectrum.getExperimentId());
+  if (!eraseStringListItem(experiments.first, spectrum.getExperimentId()))
+  {
+    // But was found in map...?
+    throw std::logic_error("Experiment ID not found in key list");
+  }
+  if (
+    g_list_model_get_n_items(G_LIST_MODEL(experiments.first)) ||
+    models.programExists(spectrum.getProgramName())
+  ) {
+    return;
+  }
+  // Erase ghost programs if containing no experiments
+  navtreeModel.second.erase(spectrum.getProgramName());
+  if (!eraseStringListItem(navtreeModel.first, spectrum.getProgramName()))
+  {
+    throw std::runtime_error("Program name not found in key list");
+  }
 }
 
 void Navpane::setVisible(bool visible)
@@ -139,41 +162,19 @@ void Navpane::deleteSelected()
   // TODO
 }
 
-bool Navpane::findNavtreeNode(
-  const char *path,
-  const char *name,
-  GtkTreeIter &iter,
-  bool leaveInitialParent
-) {
-  char *initialParentPath;
-  GtkTreeIter parent;
-  if (!gtk_tree_model_get_iter_from_string(GTK_TREE_MODEL(navtreeModel), &iter, path))
-  {
-    return false;
-  }
-  gtk_tree_model_iter_parent(GTK_TREE_MODEL(navtreeModel), &parent, &iter);
-  initialParentPath = gtk_tree_model_get_string_from_iter(GTK_TREE_MODEL(navtreeModel), &parent);
-  char *nodeName;
-  char *curParentPath;
-  do
-  {
-    gtk_tree_model_iter_parent(GTK_TREE_MODEL(navtreeModel), &parent, &iter);
-    curParentPath = gtk_tree_model_get_string_from_iter(GTK_TREE_MODEL(navtreeModel), &parent);
-    if (strcmp(initialParentPath, curParentPath) && !leaveInitialParent)
-    {
-      break;
-    }
-    g_free(curParentPath);
-    gtk_tree_model_get(GTK_TREE_MODEL(navtreeModel), &iter, 0, &nodeName, -1);
-    bool match = strcmp(nodeName, name) == 0;
-    g_free(nodeName);
-    if (match)
-    {
-      g_free(initialParentPath);
-      return true;
-    }
-  }
-  while (gtk_tree_model_iter_next(GTK_TREE_MODEL(navtreeModel), &iter));
-  g_free(initialParentPath);
-  return false;
+GListModel *Navpane::onTreeListExploreChildren(gpointer item)
+{
+  const char *node = gtk_string_object_get_string(GTK_STRING_OBJECT(item));
+  (void)node;
+  return nullptr; // TODO
+}
+
+void Navpane::onListItemSetup(GtkListItem *li)
+{
+  // TODO
+}
+
+void Navpane::onListItemBind(GtkListItem *li)
+{
+  // TODO
 }

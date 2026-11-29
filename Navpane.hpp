@@ -2,6 +2,7 @@
 #include <gtk/gtk.h>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include "ModelRepository.hpp"
 #include "UILoader.hpp"
 #include "Spectrum.hpp"
@@ -12,24 +13,27 @@ class Navpane
 {
 public:
   Navpane(const UILoader &ui, ModelRepository &models);
-  ~Navpane();
   void selectProgram(const std::string &name);
   void setWorkspace(Workspace &workspace);
   void addProgram(const std::string &name);
   void deleteProgram(const std::string &name);
   void addSpectrum(const Spectrum &spectrum);
-  void deleteSpectrum(const std::string &name);
+  void deleteSpectrum(const Spectrum &spectrum);
   void setVisible(bool visible);
 
 private:
+  template<typename T>
+  using Tree = std::pair<GtkStringList *, std::unordered_map<std::string, T>>;
+
   ModelRepository &models;
   Workspace *pWorkspace;
   GtkRevealer *revealer;
-  GtkTreeView *navtree;
-  GtkTreeStore *navtreeModel;
+  GtkSingleSelection *selModel;
+  GtkTreeListModel *treeListModel;
+  Tree<Tree<GtkStringList *>> navtreeModel;
 
-  void onProgramsItemActivate(GtkListBoxRow *row);
-  void onSpectraItemActivate(GtkListBoxRow *row);
   void deleteSelected();
-  bool findNavtreeNode(const char *path, const char *name, GtkTreeIter &iter, bool leaveInitialParent);
+  GListModel *onTreeListExploreChildren(gpointer item);
+  void onListItemSetup(GtkListItem *li);
+  void onListItemBind(GtkListItem *li);
 };

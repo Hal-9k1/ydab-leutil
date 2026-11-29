@@ -20,8 +20,10 @@
           <object id="navpane-revealer" class="GtkRevealer">
             <property name="transition-type">slide-right</property>
             <child>
-              <object id="navpane" class="GtkTreeView">
-                <property name="headers-visible">false</property>
+              <object class="GtkScrolledWindow">
+                <child>
+                  <object id="navpane" class="GtkListView" />
+                </child>
               </object>
             </child>
           </object>
