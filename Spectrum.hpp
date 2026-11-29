@@ -5,4 +5,5 @@ class Spectrum
 {
 public:
   Spectrum(const std::string &name);
+  // TODO
 };

@@ -7,6 +7,7 @@
 #include "Spectrum.hpp"
 
 SpectrumViewer::SpectrumViewer(const UILoader &ui, ModelRepository &models, Navpane &navpane)
+  : models(models), navpane(navpane)
 {
   canvas = GTK_DRAWING_AREA(ui["spectrum-canvas"]);
 }

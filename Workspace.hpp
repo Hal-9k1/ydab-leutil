@@ -6,13 +6,14 @@
 #include "UILoader.hpp"
 #include "SpectrumViewer.hpp"
 #include "ProgramEditor.hpp"
+#include "Spectrometer.hpp"
 
 class Navpane;
 
 class Workspace
 {
 public:
-  Workspace(const UILoader &ui, ModelRepository &models, Navpane &navpane);
+  Workspace(const UILoader &ui, ModelRepository &models, Navpane &navpane, Spectrometer &hpp);
   void openSpectrum(const std::string &name);
   void openProgram(const std::string &name);
 

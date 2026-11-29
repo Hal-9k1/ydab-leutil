@@ -10,9 +10,17 @@
 #include "Spectrum.hpp"
 #include "SpectrumViewer.hpp"
 #include "ProgramEditor.hpp"
+#include "Spectrometer.hpp"
 
-Workspace::Workspace(const UILoader &ui, ModelRepository &models, Navpane &navpane)
-  : models(models), navpane(navpane), viewer(ui, models, navpane), editor(ui, models, navpane)
+Workspace::Workspace(
+  const UILoader &ui,
+  ModelRepository &models,
+  Navpane &navpane,
+  Spectrometer &spec
+) : models(models),
+    navpane(navpane),
+    viewer(ui, models, navpane),
+    editor(ui, models, navpane, spec)
 {
   stack = GTK_STACK(ui["workspace-stack"]);
   viewerContainer = GTK_WIDGET(ui["spectrum-viewer"]);

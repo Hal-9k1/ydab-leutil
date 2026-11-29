@@ -4,6 +4,7 @@
 #include "ModelRepository.hpp"
 #include "Workspace.hpp"
 #include "Navpane.hpp"
+#include "Spectrometer.hpp"
 
 class Lifecycle
 {
@@ -14,6 +15,7 @@ public:
 private:
   GtkApplication *app;
   ModelRepository models;
+  Spectrometer spectrometer;
   std::unique_ptr<Workspace> pWorkspace;
   std::unique_ptr<Navpane> pNavpane;
 };
