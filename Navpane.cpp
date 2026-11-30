@@ -56,6 +56,7 @@ Navpane::Navpane(const UILoader &ui, ModelRepository &models)
 
 void Navpane::selectProgram(const std::string &name)
 {
+  setVisible(true);
   GtkTreeListRow *row = gtk_tree_list_model_get_child_row(
     treeListModel,
     gtk_string_list_find(navtreeModel.first, name.data())

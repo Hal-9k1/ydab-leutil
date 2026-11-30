@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
   <object id="item" class="GtkTreeExpander">
-    <object
+    <object class="GtkLabel">
+      <property name="label">HEllooooooooooo</property>
+    </object>
   </object>
 </interface>

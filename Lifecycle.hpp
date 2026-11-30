@@ -18,4 +18,11 @@ private:
   Spectrometer spectrometer;
   std::unique_ptr<Workspace> pWorkspace;
   std::unique_ptr<Navpane> pNavpane;
+
+  void onOpenProgram();
+  void onOpenSpectrum();
+  void onCloseAll();
+  void onSpecConfig();
+  void onHelp();
+  void onAbout();
 };

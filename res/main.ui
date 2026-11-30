@@ -19,7 +19,8 @@
         <child>
           <object id="navpane-revealer" class="GtkRevealer">
             <property name="transition-type">slide-right</property>
-            <property name="reveal-child">true</property>
+            <property name="reveal-child">1</property>
+            <property name="vexpand">1</property>
             <child>
               <object class="GtkBox">
                 <property name="orientation">vertical</property>
@@ -51,11 +52,15 @@
                 <!-- navpane list -->
                 <child>
                   <object class="GtkScrolledWindow">
+                  <property name="vexpand">1</property>
                     <child>
-                      <object id="navpane" class="GtkListView" />
+                      <object id="navpane" class="GtkListView">
+                        <property name="vexpand">1</property>
+                      </object>
                     </child>
                   </object>
                 </child>
+              </object>
             </child>
           </object>
         </child>
@@ -63,6 +68,8 @@
         <child>
           <object class="GtkBox">
             <property name="orientation">vertical</property>
+            <property name="vexpand">1</property>
+            <property name="hexpand">1</property>
             <!-- workspace tabs -->
             <child>
               <object id="workspace-tabs" class="GtkBox" />
@@ -70,10 +77,14 @@
             <!-- workspace stack -->
             <child>
               <object id="workspace-stack" class="GtkStack">
+                <property name="vexpand">1</property>
+                <property name="hexpand">1</property>
                 <!-- spectrum viewer -->
                 <child>
                   <object id="spectrum-viewer" class="GtkBox">
                     <property name="orientation">vertical</property>
+                    <property name="vexpand">1</property>
+                    <property name="hexpand">1</property>
                     <child>
                       <!-- spectrum toolbar -->
                       <object class="GtkBox">
@@ -98,10 +109,10 @@
                           </object>
                         </child>
                       </object>
-                      <!-- spectrum canvas -->
-                      <object id="spectrum-canvas" class="GtkDrawingArea" />
                     </child>
                     <child>
+                      <!-- spectrum canvas -->
+                      <object id="spectrum-canvas" class="GtkDrawingArea" />
                     </child>
                   </object>
                 </child>
@@ -109,6 +120,8 @@
                 <child>
                   <object id="program-editor" class="GtkBox">
                     <property name="orientation">vertical</property>
+                    <property name="vexpand">1</property>
+                    <property name="hexpand">1</property>
                     <child>
                       <!-- editor toolbar -->
                       <object class="GtkBox">
@@ -128,10 +141,10 @@
                           </object>
                         </child>
                       </object>
-                      <!-- editor canvas -->
-                      <object id="editor-canvas" class="GtkDrawingArea" />
                     </child>
                     <child>
+                      <!-- editor canvas -->
+                      <object id="editor-canvas" class="GtkDrawingArea" />
                     </child>
                   </object>
                 </child>
