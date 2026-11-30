@@ -2,8 +2,8 @@
 <interface>
   <object id="window" class="GtkWindow">
     <property name="title">Yonder Astrobio LEUtil</property>
-    <property name="default-width">600</property>
-    <property name="default-height">400</property>
+    <property name="default-width">1200</property>
+    <property name="default-height">800</property>
     <child type="titlebar">
       <object class="GtkHeaderBar" id="header">
         <child type="end">
@@ -19,12 +19,43 @@
         <child>
           <object id="navpane-revealer" class="GtkRevealer">
             <property name="transition-type">slide-right</property>
+            <property name="reveal-child">true</property>
             <child>
-              <object class="GtkScrolledWindow">
+              <object class="GtkBox">
+                <property name="orientation">vertical</property>
+                <!-- navpane toolbar -->
                 <child>
-                  <object id="navpane" class="GtkListView" />
+                  <object class="GtkBox">
+                    <child>
+                      <object id="navpane-open" class="GtkButton">
+                        <property name="icon-name">document-new-symbolic</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="icon-name">document-new-symbolic</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="icon-name">document-new-symbolic</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="icon-name">document-new-symbolic</property>
+                      </object>
+                    </child>
+                  </object>
                 </child>
-              </object>
+                <!-- navpane list -->
+                <child>
+                  <object class="GtkScrolledWindow">
+                    <child>
+                      <object id="navpane" class="GtkListView" />
+                    </child>
+                  </object>
+                </child>
             </child>
           </object>
         </child>
@@ -47,6 +78,24 @@
                       <!-- spectrum toolbar -->
                       <object class="GtkBox">
                         <child>
+                          <object class="GtkButton">
+                            <property name="icon-name">document-new-symbolic</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton">
+                            <property name="icon-name">document-new-symbolic</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton">
+                            <property name="icon-name">document-new-symbolic</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton">
+                            <property name="icon-name">document-new-symbolic</property>
+                          </object>
                         </child>
                       </object>
                       <!-- spectrum canvas -->
@@ -64,6 +113,19 @@
                       <!-- editor toolbar -->
                       <object class="GtkBox">
                         <child>
+                          <object class="GtkButton">
+                            <property name="icon-name">document-new-symbolic</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton">
+                            <property name="icon-name">document-new-symbolic</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton">
+                            <property name="icon-name">document-new-symbolic</property>
+                          </object>
                         </child>
                       </object>
                       <!-- editor canvas -->
@@ -83,18 +145,36 @@
   <menu id="menu">
     <section>
       <item>
-        <attribute name="label">Configure spectrometer...</attribute>
-        <attribute name="action">app.specConfig</attribute>
-      </item>
-      <item>
         <attribute name="label">Toggle navigation pane</attribute>
         <attribute name="action">app.toggleNavPane</attribute>
+      </item>
+      <item>
+        <attribute name="label">Open program...</attribute>
+        <attribute name="action">app.openProgram</attribute>
+      </item>
+      <item>
+        <attribute name="label">Open spectrum...</attribute>
+        <attribute name="action">app.openSpectrum</attribute>
+      </item>
+      <item>
+        <attribute name="label">Close all</attribute>
+        <attribute name="action">app.closeAll</attribute>
       </item>
     </section>
     <section>
       <item>
-        <attribute name="label">Quit</attribute>
-        <attribute name="action">app.quit</attribute>
+        <attribute name="label">Configure spectrometer...</attribute>
+        <attribute name="action">app.specConfig</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
+        <attribute name="label">Help</attribute>
+        <attribute name="action">app.help</attribute>
+      </item>
+      <item>
+        <attribute name="label">About LEUtil</attribute>
+        <attribute name="action">app.about</attribute>
       </item>
     </section>
   </menu>
