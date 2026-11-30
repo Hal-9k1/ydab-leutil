@@ -29,9 +29,10 @@ void Lifecycle::init()
   pWorkspace = std::make_unique<Workspace>(ui, models, *pNavpane, spectrometer);
   pNavpane->setWorkspace(*pWorkspace);
 
+  GActionMap *map = G_ACTION_MAP(app);
   static GActionEntry actions[]
   {
-    { "toggleNavPane", callback<&Lifecycle::onToggleNavpane>, nullptr, nullptr, nullptr, {0}},
+    { "showNavPane", callback<&Lifecycle::onToggleNavpane>, nullptr, "true", nullptr, {0}},
     { "newProgram", callback<&Lifecycle::onNewProgram>, nullptr, nullptr, nullptr, {0}},
     { "open", callback<&Lifecycle::onOpenGeneric>, nullptr, nullptr, nullptr, {0}},
     { "openProgram", callback<&Lifecycle::onOpenProgram>, nullptr, nullptr, nullptr, {0}},
@@ -45,7 +46,11 @@ void Lifecycle::init()
     { "help", callback<&Lifecycle::onHelp>, nullptr, nullptr, nullptr, {0}},
     { "about", callback<&Lifecycle::onAbout>, nullptr, nullptr, nullptr, {0}}
   };
-  g_action_map_add_action_entries(G_ACTION_MAP(app), actions, G_N_ELEMENTS(actions), this);
+  g_action_map_add_action_entries(map, actions, G_N_ELEMENTS(actions), this);
+  pNavpane->bindNotEmpty(G_OBJECT(g_action_map_lookup_action(map, "closeAll")), "enabled");
+  pNavpane->bindNotEmpty(G_OBJECT(g_action_map_lookup_action(map, "unloadActive")), "enabled");
+  pNavpane->bindNotEmpty(G_OBJECT(g_action_map_lookup_action(map, "deleteActive")), "enabled");
+  pNavpane->bindNotEmpty(G_OBJECT(g_action_map_lookup_action(map, "saveActive")), "enabled");
   gtk_widget_set_visible(GTK_WIDGET(win), true);
   gtk_window_present(win);
 }

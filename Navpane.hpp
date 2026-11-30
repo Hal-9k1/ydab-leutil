@@ -20,6 +20,9 @@ public:
   void addSpectrum(const Spectrum &spectrum);
   void deleteSpectrum(const Spectrum &spectrum);
   void toggle();
+  void bindNotEmpty(GObject *dst, const char *dstProp);
+  void bindIsProgramSelected(GObject *dst, const char *dstProp);
+  void bindIsSpectrumSelected(GObject *dst, const char *dstProp);
 
 private:
   template<typename T>

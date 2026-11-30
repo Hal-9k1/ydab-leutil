@@ -42,12 +42,12 @@ void ProgramEditor::selectNextArbitrary()
 
 void ProgramEditor::selectPoint(float x, float y)
 {
-
+  (void)x; (void)y;
 }
 
 void ProgramEditor::selectRect(float x0, float y0, float x1, float y1)
 {
-
+  (void)x0; (void)y0; (void)x1; (void)y1;
 }
 
 void ProgramEditor::selectBuffer()

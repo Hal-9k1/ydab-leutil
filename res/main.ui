@@ -278,8 +278,8 @@
   <menu id="menu">
     <section>
       <item>
-        <attribute name="label">Toggle navigation pane</attribute>
-        <attribute name="action">app.toggleNavPane</attribute>
+        <attribute name="label">Show navigation pane</attribute>
+        <attribute name="action">app.showNavPane</attribute>
       </item>
       <item>
         <attribute name="label">Open program/spectrum...</attribute>

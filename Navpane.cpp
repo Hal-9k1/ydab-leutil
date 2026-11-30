@@ -58,6 +58,7 @@ Navpane::Navpane(const UILoader &ui, ModelRepository &models)
   );
   gtk_list_view_set_model(navtree, GTK_SELECTION_MODEL(selModel));
   gtk_list_view_set_factory(navtree, itemFactory);
+  bindNotEmpty(G_OBJECT(ui["navpane-rename"]), "sensitive");
 }
 
 void Navpane::selectProgram(const std::string &name)
@@ -159,6 +160,66 @@ void Navpane::toggle()
 {
   visible = !visible;
   gtk_revealer_set_reveal_child(revealer, visible);
+}
+
+static int uintToBool(GBinding *, const GValue *from, GValue *to, gpointer)
+{
+  g_value_set_boolean(to, (bool)g_value_get_uint(from));
+  return (int)true;
+}
+
+void Navpane::bindNotEmpty(GObject *dst, const char *dstProp)
+{
+  g_object_bind_property_full(
+    treeListModel,
+    "n-items",
+    dst,
+    dstProp,
+    (GBindingFlags)(G_BINDING_DEFAULT | G_BINDING_SYNC_CREATE),
+    uintToBool,
+    nullptr,
+    nullptr,
+    nullptr
+  );
+}
+
+static int treeRowToDepthMatch(GBinding *, const GValue *from, GValue *to, gpointer userdata)
+{
+  guint matchDepth = GPOINTER_TO_UINT(userdata);
+  GtkTreeListRow *row = GTK_TREE_LIST_ROW(g_value_get_object(from));
+  guint depth = row ? gtk_tree_list_row_get_depth(row) : 0;
+  g_value_set_boolean(to, depth == matchDepth);
+  return (int)true;
+}
+
+void Navpane::bindIsProgramSelected(GObject *dst, const char *dstProp)
+{
+  g_object_bind_property_full(
+    selModel,
+    "selected-item",
+    dst,
+    dstProp,
+    (GBindingFlags)(G_BINDING_DEFAULT | G_BINDING_SYNC_CREATE),
+    treeRowToDepthMatch,
+    nullptr,
+    GUINT_TO_POINTER(DEPTH_PROGRAM),
+    nullptr
+  );
+}
+
+void Navpane::bindIsSpectrumSelected(GObject *dst, const char *dstProp)
+{
+  g_object_bind_property_full(
+    selModel,
+    "selected-item",
+    dst,
+    dstProp,
+    (GBindingFlags)(G_BINDING_DEFAULT | G_BINDING_SYNC_CREATE),
+    treeRowToDepthMatch,
+    nullptr,
+    GUINT_TO_POINTER(DEPTH_SPECTRUM),
+    nullptr
+  );
 }
 
 GListModel *Navpane::onTreeListExploreChildren(gpointer item)

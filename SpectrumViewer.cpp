@@ -43,6 +43,9 @@ SpectrumViewer::SpectrumViewer(const UILoader &ui, ModelRepository &models, Navp
     }),
     this
   );
+  navpane.bindIsSpectrumSelected(G_OBJECT(ui["spectrum-reset-zoom"]), "sensitive");
+  navpane.bindIsSpectrumSelected(G_OBJECT(ui["spectrum-transform"]), "sensitive");
+  navpane.bindIsSpectrumSelected(G_OBJECT(ui["spectrum-reset-zoom"]), "sensitive");
   g_signal_connect(
     ui["spectrum-transform"],
     "clicked",
@@ -60,10 +63,37 @@ void SpectrumViewer::open(Spectrum &spectrum)
   // TODO draw
 }
 
-void zoomSpan(float min, float max);
-void zoomArea(float x0, float y0, float x1, float y1);
-void resetZoom();
-void jumpToProgram();
-void showAbsorbance(float min, float max);
-void hideAbsorbance();
-void scriptTransform();
+void SpectrumViewer::zoomSpan(float min, float max)
+{
+  (void)min; (void)max;
+}
+
+void SpectrumViewer::zoomArea(float x0, float y0, float x1, float y1)
+{
+  (void)x0; (void)y0; (void)x1; (void)y1;
+}
+
+void SpectrumViewer::resetZoom()
+{
+
+}
+
+void SpectrumViewer::jumpToProgram()
+{
+
+}
+
+void SpectrumViewer::showAbsorbance(float min, float max)
+{
+  (void)min; (void)max;
+}
+
+void SpectrumViewer::hideAbsorbance()
+{
+
+}
+
+void SpectrumViewer::scriptTransform()
+{
+
+}
