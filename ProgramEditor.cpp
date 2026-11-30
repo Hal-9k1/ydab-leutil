@@ -24,3 +24,48 @@ void ProgramEditor::open(Program &program)
   pCurProgram = &program;
   // TODO draw
 }
+
+void ProgramEditor::run()
+{
+
+}
+
+void ProgramEditor::centerView()
+{
+
+}
+
+void ProgramEditor::selectNextArbitrary()
+{
+
+}
+
+void ProgramEditor::selectPoint(float x, float y)
+{
+
+}
+
+void ProgramEditor::selectRect(float x0, float y0, float x1, float y1)
+{
+
+}
+
+void ProgramEditor::selectBuffer()
+{
+
+}
+
+void ProgramEditor::unselect()
+{
+
+}
+
+void ProgramEditor::deleteSelection()
+{
+
+}
+
+void ProgramEditor::duplicateSelection()
+{
+
+}

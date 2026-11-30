@@ -28,23 +28,43 @@
                 <child>
                   <object class="GtkBox">
                     <child>
-                      <object id="navpane-open" class="GtkButton">
+                      <object class="GtkButton">
                         <property name="icon-name">document-new-symbolic</property>
+                        <property name="tooltip-text">New program</property>
+                        <property name="action-name">app.newProgram</property>
                       </object>
                     </child>
                     <child>
                       <object class="GtkButton">
-                        <property name="icon-name">document-new-symbolic</property>
+                        <property name="icon-name">document-open-symbolic</property>
+                        <property name="tooltip-text">Open program/spectrum...</property>
+                        <property name="action-name">app.open</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object id="navpane-rename" class="GtkButton">
+                        <property name="tooltip-text">Rename program/spectrum</property>
                       </object>
                     </child>
                     <child>
                       <object class="GtkButton">
-                        <property name="icon-name">document-new-symbolic</property>
+                        <property name="icon-name">window-close-symbolic</property>
+                        <property name="tooltip-text">Close program/spectrum</property>
+                        <property name="action-name">app.unloadActive</property>
                       </object>
                     </child>
                     <child>
                       <object class="GtkButton">
-                        <property name="icon-name">document-new-symbolic</property>
+                        <property name="icon-name">user-trash-symbolic</property>
+                        <property name="tooltip-text">Delete associated file</property>
+                        <property name="action-name">app.deleteActive</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="icon-name">document-save-as-symbolic</property>
+                        <property name="tooltip-text">Save program/spectrum...</property>
+                        <property name="action-name">app.saveActive</property>
                       </object>
                     </child>
                   </object>
@@ -90,22 +110,59 @@
                       <object class="GtkBox">
                         <child>
                           <object class="GtkButton">
-                            <property name="icon-name">document-new-symbolic</property>
+                            <property name="icon-name">document-open-symbolic</property>
+                            <property name="tooltip-text">Open spectrum...</property>
+                            <property name="action-name">app.openSpectrum</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object id="spectrum-file-path" class="GtkLabel">
+                            <property name="label">[not saved]</property>
+                            <property name="margin-start">4</property>
+                            <property name="margin-end">4</property>
                           </object>
                         </child>
                         <child>
                           <object class="GtkButton">
-                            <property name="icon-name">document-new-symbolic</property>
+                            <property name="icon-name">document-save-as-symbolic</property>
+                            <property name="tooltip-text">Save spectrum...</property>
+                            <property name="action-name">app.saveActive</property>
                           </object>
                         </child>
                         <child>
                           <object class="GtkButton">
-                            <property name="icon-name">document-new-symbolic</property>
+                            <property name="icon-name">window-close-symbolic</property>
+                            <property name="tooltip-text">Close spectrum</property>
+                            <property name="action-name">app.unloadActive</property>
                           </object>
                         </child>
                         <child>
                           <object class="GtkButton">
-                            <property name="icon-name">document-new-symbolic</property>
+                            <property name="icon-name">user-trash-symbolic</property>
+                            <property name="tooltip-text">Delete associated file</property>
+                            <property name="action-name">app.deleteActive</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object id="spectrum-absorbance" class="GtkButton">
+                            <property name="tooltip-text">Configure absorbance view...</property>
+                            <property name="action-name">app.absConfig</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object id="spectrum-reset-zoom" class="GtkButton">
+                            <property name="tooltip-text">Reset zoom</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object id="spectrum-spectrometer" class="GtkButton">
+                            <property name="tooltip-text">Configure spectrometer...</property>
+                            <property name="action-name">app.specConfig</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object id="spectrum-transform" class="GtkButton">
+                            <property name="tooltip-text">Transform by script...</property>
                           </object>
                         </child>
                       </object>
@@ -128,16 +185,79 @@
                         <child>
                           <object class="GtkButton">
                             <property name="icon-name">document-new-symbolic</property>
+                            <property name="tooltip-text">New program...</property>
+                            <property name="action-name">app.newProgram</property>
                           </object>
                         </child>
                         <child>
                           <object class="GtkButton">
-                            <property name="icon-name">document-new-symbolic</property>
+                            <property name="icon-name">document-open-symbolic</property>
+                            <property name="tooltip-text">Open program...</property>
+                            <property name="action-name">app.openProgram</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object id="program-file-path" class="GtkLabel">
+                            <property name="label">[not saved]</property>
+                            <property name="margin-start">4</property>
+                            <property name="margin-end">4</property>
                           </object>
                         </child>
                         <child>
                           <object class="GtkButton">
-                            <property name="icon-name">document-new-symbolic</property>
+                            <property name="icon-name">document-save-as-symbolic</property>
+                            <property name="tooltip-text">Save program...</property>
+                            <property name="action-name">app.saveActive</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton">
+                            <property name="icon-name">window-close-symbolic</property>
+                            <property name="tooltip-text">Close program</property>
+                            <property name="action-name">app.unloadActive</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton">
+                            <property name="icon-name">user-trash-symbolic</property>
+                            <property name="tooltip-text">Delete associated file</property>
+                            <property name="action-name">app.deleteActive</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object id="program-zoom-fit" class="GtkButton">
+                            <property name="icon-name">zoom-fit-best-symbolic</property>
+                            <property name="tooltip-text">Zoom to fit all</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object id="program-zoom-in" class="GtkButton">
+                            <property name="icon-name">zoom-in-symbolic</property>
+                            <property name="tooltip-text">Zoom in</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object id="program-zoom-out" class="GtkButton">
+                            <property name="icon-name">zoom-out-symbolic</property>
+                            <property name="tooltip-text">Zoom out</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object id="program-execute" class="GtkButton">
+                            <property name="icon-name">media-playback-start-symbolic</property>
+                            <property name="tooltip-text">Execute</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object id="program-stop" class="GtkButton">
+                            <property name="icon-name">media-playback-stop-symbolic</property>
+                            <property name="tooltip-text">Stop</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object id="program-reset-module" class="GtkButton">
+                            <property name="icon-name">refresh-symbolic</property>
+                            <property name="tooltip-text">Reset module</property>
                           </object>
                         </child>
                       </object>
@@ -162,12 +282,8 @@
         <attribute name="action">app.toggleNavPane</attribute>
       </item>
       <item>
-        <attribute name="label">Open program...</attribute>
-        <attribute name="action">app.openProgram</attribute>
-      </item>
-      <item>
-        <attribute name="label">Open spectrum...</attribute>
-        <attribute name="action">app.openSpectrum</attribute>
+        <attribute name="label">Open program/spectrum...</attribute>
+        <attribute name="action">app.open</attribute>
       </item>
       <item>
         <attribute name="label">Close all</attribute>
@@ -175,6 +291,10 @@
       </item>
     </section>
     <section>
+      <item>
+        <attribute name="label">Configure absorbance filters...</attribute>
+        <attribute name="action">app.absConfig</attribute>
+      </item>
       <item>
         <attribute name="label">Configure spectrometer...</attribute>
         <attribute name="action">app.specConfig</attribute>

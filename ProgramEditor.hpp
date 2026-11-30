@@ -29,10 +29,7 @@ private:
   std::vector<Command *> selection;
   std::vector<Command> transientSelection;
   
-  void trash();
   void run();
-  void save();
-  void open();
   void centerView();
   void selectNextArbitrary();
   void selectPoint(float x, float y);

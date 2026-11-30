@@ -11,3 +11,5 @@ public:
 private:
   GtkBuilder *builder;
 };
+
+void buttonAddResImage(GtkButton *btn, const char *src, unsigned int len);

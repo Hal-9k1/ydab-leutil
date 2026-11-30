@@ -14,6 +14,6 @@ dep_list=${raw:2}
 (
   echo "$2.o: $dep_list"
   # don't depend on files that don't exist anymore (and won't exist as generated files)
-  echo "$2.d: \$(filter \$(hdr) \$(resh),$dep_list)"
+  echo "$2.d: \$(filter \$(hdr) \$(resh) \$(src),$dep_list)"
   echo -e '\t./generate_dep.sh "$(CXX)"' "$2"
 ) > "$2.d"

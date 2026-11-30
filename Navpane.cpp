@@ -8,13 +8,14 @@
 #include "Workspace.hpp"
 #include "UILoader.hpp"
 #include "res/navpaneItem.ui.hpp"
+#include "res/text2-symbolic.svg.hpp"
 
 #define DEPTH_PROGRAM 1
 #define DEPTH_EXPERIMENT 2
 #define DEPTH_SPECTRUM 3
 
 Navpane::Navpane(const UILoader &ui, ModelRepository &models)
-  : models(models)
+  : models(models), visible(true)
 {
   revealer = GTK_REVEALER(ui["navpane-revealer"]);
   GtkListView *navtree = GTK_LIST_VIEW(ui["navpane"]);
@@ -50,13 +51,19 @@ Navpane::Navpane(const UILoader &ui, ModelRepository &models)
     }),
     this
   );
+  buttonAddResImage(
+    GTK_BUTTON(ui["navpane-rename"]),
+    pResourceFile_res_text2_symbolic_svg,
+    resourceLength_res_text2_symbolic_svg
+  );
   gtk_list_view_set_model(navtree, GTK_SELECTION_MODEL(selModel));
   gtk_list_view_set_factory(navtree, itemFactory);
 }
 
 void Navpane::selectProgram(const std::string &name)
 {
-  setVisible(true);
+  visible = true;
+  gtk_revealer_set_reveal_child(revealer, visible);
   GtkTreeListRow *row = gtk_tree_list_model_get_child_row(
     treeListModel,
     gtk_string_list_find(navtreeModel.first, name.data())
@@ -148,8 +155,9 @@ void Navpane::deleteSpectrum(const Spectrum &spectrum)
   }
 }
 
-void Navpane::setVisible(bool visible)
+void Navpane::toggle()
 {
+  visible = !visible;
   gtk_revealer_set_reveal_child(revealer, visible);
 }
 

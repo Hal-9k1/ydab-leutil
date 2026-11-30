@@ -20,13 +20,11 @@ private:
   GtkDrawingArea *canvas;
   Spectrum *pCurSpectrum;
 
-  void trash();
   void zoomSpan(float min, float max);
   void zoomArea(float x0, float y0, float x1, float y1);
   void resetZoom();
   void jumpToProgram();
-  void save();
-  void open();
   void showAbsorbance(float min, float max);
   void hideAbsorbance();
+  void scriptTransform();
 };

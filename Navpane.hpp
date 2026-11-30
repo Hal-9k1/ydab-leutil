@@ -19,13 +19,14 @@ public:
   void deleteProgram(const std::string &name);
   void addSpectrum(const Spectrum &spectrum);
   void deleteSpectrum(const Spectrum &spectrum);
-  void setVisible(bool visible);
+  void toggle();
 
 private:
   template<typename T>
   using Tree = std::pair<GtkStringList *, std::unordered_map<std::string, T>>;
 
   ModelRepository &models;
+  bool visible;
   Workspace *pWorkspace;
   GtkRevealer *revealer;
   GtkSingleSelection *selModel;

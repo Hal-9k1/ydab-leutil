@@ -85,7 +85,7 @@ resh_template := $\
 	- reinterpret_cast<const char *>(&_binary_FILE_start);\n$\
 	\#endif
 res/%.hpp: res/%.o
-	printf '$(subst FILE,$(shell echo $(<:.o=) | tr ./ _),$(resh_template))' > $@
+	printf '$(subst FILE,$(shell echo $(<:.o=) | tr ./- _),$(resh_template))' > $@
 
 # Build resource objects as needed by resh rule
 # --leading-underscore is seemingly ignored, so also check if we need to append one

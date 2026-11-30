@@ -22,27 +22,48 @@ Lifecycle::Lifecycle(GtkApplication *app)
 void Lifecycle::init()
 {
   UILoader ui(pResourceFile_res_main_ui, resourceLength_res_main_ui);
-  gtk_window_set_application(GTK_WINDOW(ui["window"]), app);
+  win = GTK_WINDOW(ui["window"]);
+  gtk_window_set_application(win, app);
   gtk_menu_button_set_menu_model(GTK_MENU_BUTTON(ui["menuBtn"]), G_MENU_MODEL(ui["menu"]));
   pNavpane = std::make_unique<Navpane>(ui, models);
   pWorkspace = std::make_unique<Workspace>(ui, models, *pNavpane, spectrometer);
   pNavpane->setWorkspace(*pWorkspace);
 
-  GActionEntry actions[]
+  static GActionEntry actions[]
   {
-    { "showNavPane", nullptr, "b", "true", nullptr, {0}},
+    { "toggleNavPane", callback<&Lifecycle::onToggleNavpane>, nullptr, nullptr, nullptr, {0}},
+    { "newProgram", callback<&Lifecycle::onNewProgram>, nullptr, nullptr, nullptr, {0}},
+    { "open", callback<&Lifecycle::onOpenGeneric>, nullptr, nullptr, nullptr, {0}},
     { "openProgram", callback<&Lifecycle::onOpenProgram>, nullptr, nullptr, nullptr, {0}},
     { "openSpectrum", callback<&Lifecycle::onOpenSpectrum>, nullptr, nullptr, nullptr, {0}},
     { "closeAll", callback<&Lifecycle::onCloseAll>, nullptr, nullptr, nullptr, {0}},
+    { "unloadActive", callback<&Lifecycle::onUnloadActive>, nullptr, nullptr, nullptr, {0}},
+    { "deleteActive", callback<&Lifecycle::onDeleteActive>, nullptr, nullptr, nullptr, {0}},
+    { "saveActive", callback<&Lifecycle::onSaveActive>, nullptr, nullptr, nullptr, {0}},
     { "specConfig", callback<&Lifecycle::onSpecConfig>, nullptr, nullptr, nullptr, {0}},
+    { "absConfig", callback<&Lifecycle::onAbsConfig>, nullptr, nullptr, nullptr, {0}},
     { "help", callback<&Lifecycle::onHelp>, nullptr, nullptr, nullptr, {0}},
     { "about", callback<&Lifecycle::onAbout>, nullptr, nullptr, nullptr, {0}}
   };
   g_action_map_add_action_entries(G_ACTION_MAP(app), actions, G_N_ELEMENTS(actions), this);
-  gtk_widget_set_visible(GTK_WIDGET(ui["window"]), true);
-  gtk_window_present(GTK_WINDOW(ui["window"]));
+  gtk_widget_set_visible(GTK_WIDGET(win), true);
+  gtk_window_present(win);
 }
 
+void Lifecycle::onToggleNavpane()
+{
+  pNavpane->toggle();
+}
+
+void Lifecycle::onNewProgram()
+{
+
+}
+
+void Lifecycle::onOpenGeneric()
+{
+
+}
 
 void Lifecycle::onOpenProgram()
 {
@@ -59,7 +80,27 @@ void Lifecycle::onCloseAll()
 
 }
 
+void Lifecycle::onUnloadActive()
+{
+
+}
+
+void Lifecycle::onDeleteActive()
+{
+
+}
+
+void Lifecycle::onSaveActive()
+{
+
+}
+
 void Lifecycle::onSpecConfig()
+{
+
+}
+
+void Lifecycle::onAbsConfig()
 {
 
 }
@@ -71,5 +112,13 @@ void Lifecycle::onHelp()
 
 void Lifecycle::onAbout()
 {
-
+  gtk_show_about_dialog(
+    win,
+    "program-name", gtk_window_get_title(win),
+    "website", "https://yonderdynamics.org",
+    "comments", "Editor and executor for science module command buffers (\"programs\").",
+    "title", "About LEUtil",
+    "authors", (const char *[]){ "Yonder Dynamics: Astrobiology subteam", nullptr },
+    nullptr
+  );
 }
