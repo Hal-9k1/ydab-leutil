@@ -8,11 +8,16 @@ Spectrum &ModelRepository::createSpectrum(
   const std::string &experimentId,
   const std::string &programName
 ) {
-  std::string name = nameHint;
+  std::string nameBase = nameHint + "_" + experimentId;
+  std::string name = nameHint; // Avoid using experiment id except in conflict
+  if (spectra.count(name))
+  {
+    name = nameBase;
+  }
   int i = 1;
   while (spectra.count(name))
   {
-    name = nameHint + " (" + std::to_string(i++) + ")";
+    name = nameBase + "_" + std::to_string(i++);
   }
   return spectra.emplace(
     std::piecewise_construct,

@@ -7,17 +7,11 @@
 #include "ModelRepository.hpp"
 #include "Workspace.hpp"
 #include "UILoader.hpp"
+#include "res/navpaneItem.ui.hpp"
 
-static bool eraseStringListItem(GtkStringList *list, const std::string &str)
-{
-  guint i = gtk_string_list_find(list, str.data());
-  if (i == G_MAXUINT)
-  {
-    return false;
-  }
-  gtk_string_list_splice(list, i, 1, nullptr);
-  return true;
-}
+#define DEPTH_PROGRAM 1
+#define DEPTH_EXPERIMENT 2
+#define DEPTH_SPECTRUM 3
 
 Navpane::Navpane(const UILoader &ui, ModelRepository &models)
   : models(models)
@@ -79,16 +73,15 @@ void Navpane::addProgram(const std::string &name)
 {
   gtk_string_list_append(navtreeModel.first, name.data());
   navtreeModel.second[name].first = gtk_string_list_new(nullptr);
+  appendItemChildren(navtreeModel.first, navtreeModel.second[name].first);
 }
 
 void Navpane::deleteProgram(const std::string &name)
 {
-  guint i = gtk_string_list_find(navtreeModel.first, name.data());
-  if (i == G_MAXUINT)
+  if (!eraseStringListItem(navtreeModel.first, name))
   {
     throw std::runtime_error("Program not found");
   }
-  gtk_string_list_remove(navtreeModel.first, i);
 }
 
 void Navpane::addSpectrum(const Spectrum &spectrum)
@@ -102,6 +95,7 @@ void Navpane::addSpectrum(const Spectrum &spectrum)
   {
     gtk_string_list_append(experiments.first, spectrum.getExperimentId().data());
     experiments.second[spectrum.getExperimentId()] = gtk_string_list_new(nullptr);
+    appendItemChildren(experiments.first, experiments.second[spectrum.getExperimentId()]);
   }
   GtkStringList *spectra = experiments.second.at(spectrum.getExperimentId());
   if (gtk_string_list_find(spectra, spectrum.getName().data()) != G_MAXUINT)
@@ -109,6 +103,7 @@ void Navpane::addSpectrum(const Spectrum &spectrum)
     throw std::runtime_error("Spectrum already added");
   }
   gtk_string_list_append(spectra, spectrum.getName().data());
+  appendItemChildren(spectra, nullptr);
 }
 
 void Navpane::deleteSpectrum(const Spectrum &spectrum)
@@ -157,24 +152,73 @@ void Navpane::setVisible(bool visible)
   gtk_revealer_set_reveal_child(revealer, visible);
 }
 
-void Navpane::deleteSelected()
-{
-  // TODO
-}
-
 GListModel *Navpane::onTreeListExploreChildren(gpointer item)
 {
-  const char *node = gtk_string_object_get_string(GTK_STRING_OBJECT(item));
-  (void)node;
-  return nullptr; // TODO
+  return G_LIST_MODEL(itemChildren.at(item));
 }
 
 void Navpane::onListItemSetup(GtkListItem *li)
 {
-  // TODO
+  gtk_list_item_set_activatable(li, false);
+  gtk_list_item_set_focusable(li, false);
+  UILoader loader(pResourceFile_res_navpaneItem_ui, resourceLength_res_navpaneItem_ui);
+  gtk_list_item_set_child(li, GTK_WIDGET(loader["item"]));
 }
 
 void Navpane::onListItemBind(GtkListItem *li)
 {
-  // TODO
+  GtkTreeExpander *expander = GTK_TREE_EXPANDER(gtk_list_item_get_child(li));
+  GtkLabel *label = GTK_LABEL(gtk_tree_expander_get_child(expander));
+  GtkTreeListRow *row = GTK_TREE_LIST_ROW(gtk_list_item_get_item(li));
+  gtk_tree_expander_set_list_row(expander, row);
+  const char *labelText = gtk_string_object_get_string(
+    GTK_STRING_OBJECT(
+      gtk_tree_list_row_get_item(row)
+    )
+  );
+  gtk_label_set_text(label, labelText);
+  if (gtk_tree_list_row_get_depth(row) == DEPTH_EXPERIMENT)
+  {
+    gtk_list_item_set_focusable(li, false);
+  }
+}
+
+void Navpane::onSelectionChange()
+{
+  GtkTreeListRow *row = GTK_TREE_LIST_ROW(gtk_single_selection_get_selected_item(selModel));
+  if (!row)
+  {
+    return;
+  }
+  GtkStringObject *strObj = GTK_STRING_OBJECT(gtk_tree_list_row_get_item(row));
+  const char *str = gtk_string_object_get_string(strObj);
+  if (gtk_tree_list_row_get_depth(row) == DEPTH_PROGRAM)
+  {
+    pWorkspace->openProgram(str);
+  }
+  else
+  {
+    pWorkspace->openSpectrum(str);
+  }
+  g_object_unref(strObj);
+}
+
+void Navpane::appendItemChildren(GtkStringList *list, GtkStringList *children)
+{
+  itemChildren[g_list_model_get_item(
+    G_LIST_MODEL(list),
+    g_list_model_get_n_items(G_LIST_MODEL(list)) - 1
+  )] = children;
+}
+
+bool Navpane::eraseStringListItem(GtkStringList *list, const std::string &str)
+{
+  guint i = gtk_string_list_find(list, str.data());
+  if (i == G_MAXUINT)
+  {
+    return false;
+  }
+  itemChildren.erase(g_list_model_get_item(G_LIST_MODEL(list), i));
+  gtk_string_list_splice(list, i, 1, nullptr);
+  return true;
 }

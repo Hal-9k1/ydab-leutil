@@ -31,9 +31,12 @@ private:
   GtkSingleSelection *selModel;
   GtkTreeListModel *treeListModel;
   Tree<Tree<GtkStringList *>> navtreeModel;
+  std::unordered_map<gpointer, GtkStringList *> itemChildren;
 
-  void deleteSelected();
   GListModel *onTreeListExploreChildren(gpointer item);
   void onListItemSetup(GtkListItem *li);
   void onListItemBind(GtkListItem *li);
+  void onSelectionChange();
+  void appendItemChildren(GtkStringList *list, GtkStringList *children);
+  bool eraseStringListItem(GtkStringList *list, const std::string &str);
 };
