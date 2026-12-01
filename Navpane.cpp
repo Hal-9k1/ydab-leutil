@@ -15,7 +15,7 @@
 #define DEPTH_SPECTRUM 3
 
 Navpane::Navpane(const UILoader &ui, ModelRepository &models)
-  : models(models), visible(true)
+  : models(models), visible(true), inserting(false)
 {
   revealer = GTK_REVEALER(ui["navpane-revealer"]);
   GtkListView *navtree = GTK_LIST_VIEW(ui["navpane"]);
@@ -23,7 +23,7 @@ Navpane::Navpane(const UILoader &ui, ModelRepository &models)
   treeListModel = gtk_tree_list_model_new(
     G_LIST_MODEL(navtreeModel.first),
     false,
-    true,
+    false,
     +[](gpointer item, gpointer userdata)
     {
       return static_cast<Navpane *>(userdata)->onTreeListExploreChildren(item);
@@ -38,7 +38,7 @@ Navpane::Navpane(const UILoader &ui, ModelRepository &models)
     "setup",
     G_CALLBACK(+[](GtkSignalListItemFactory *, GtkListItem *li, gpointer userdata)
     {
-      return static_cast<Navpane *>(userdata)->onListItemSetup(li);
+      static_cast<Navpane *>(userdata)->onListItemSetup(li);
     }),
     this
   );
@@ -47,7 +47,7 @@ Navpane::Navpane(const UILoader &ui, ModelRepository &models)
     "bind",
     G_CALLBACK(+[](GtkSignalListItemFactory *, GtkListItem *li, gpointer userdata)
     {
-      return static_cast<Navpane *>(userdata)->onListItemBind(li);
+      static_cast<Navpane *>(userdata)->onListItemBind(li);
     }),
     this
   );
@@ -70,7 +70,7 @@ void Navpane::selectProgram(const std::string &name)
     gtk_string_list_find(navtreeModel.first, name.data())
   );
   gtk_single_selection_set_selected(selModel, gtk_tree_list_row_get_position(row));
-  g_free(row);
+  //g_free(row);
 }
 
 void Navpane::selectSpectrum(const Spectrum &spectrum)
@@ -94,9 +94,9 @@ void Navpane::selectSpectrum(const Spectrum &spectrum)
     gtk_string_list_find(experimentTree.first, spectrum.getName().data())
   );
   gtk_single_selection_set_selected(selModel, gtk_tree_list_row_get_position(spectrumRow));
-  g_free(spectrumRow);
-  g_free(experimentRow);
-  g_free(programRow);
+  //g_free(spectrumRow);
+  //g_free(experimentRow);
+  //g_free(programRow);
 }
 
 void Navpane::setWorkspace(Workspace &workspace)
@@ -106,9 +106,14 @@ void Navpane::setWorkspace(Workspace &workspace)
 
 void Navpane::addProgram(const std::string &name)
 {
+  // PROBLEM: updating the list immediately calls onTreeListExploreChildren, but appendItemChildren
+  // hasn't been called yet
+  inserting = true;
   gtk_string_list_append(navtreeModel.first, name.data());
   navtreeModel.second[name].first = gtk_string_list_new(nullptr);
   appendItemChildren(navtreeModel.first, navtreeModel.second[name].first);
+  inserting = false;
+  bindPendingItems();
 }
 
 void Navpane::deleteProgram(const std::string &name)
@@ -128,17 +133,23 @@ void Navpane::addSpectrum(const Spectrum &spectrum)
   Tree<GtkStringList *> &experiments = navtreeModel.second.at(spectrum.getProgramName());
   if (gtk_string_list_find(experiments.first, spectrum.getExperimentId().data()) == G_MAXUINT)
   {
+    inserting = true;
     gtk_string_list_append(experiments.first, spectrum.getExperimentId().data());
     experiments.second[spectrum.getExperimentId()] = gtk_string_list_new(nullptr);
     appendItemChildren(experiments.first, experiments.second[spectrum.getExperimentId()]);
+    inserting = false;
+    bindPendingItems();
   }
   GtkStringList *spectra = experiments.second.at(spectrum.getExperimentId());
   if (gtk_string_list_find(spectra, spectrum.getName().data()) != G_MAXUINT)
   {
     throw std::runtime_error("Spectrum already added");
   }
+  inserting = true;
   gtk_string_list_append(spectra, spectrum.getName().data());
   appendItemChildren(spectra, nullptr);
+  inserting = false;
+  bindPendingItems();
 }
 
 void Navpane::deleteSpectrum(const Spectrum &spectrum)
@@ -250,7 +261,12 @@ void Navpane::bindIsSpectrumSelected(GObject *dst, const char *dstProp)
 
 GListModel *Navpane::onTreeListExploreChildren(gpointer item)
 {
-  return G_LIST_MODEL(itemChildren.at(item));
+  GListModel *children = G_LIST_MODEL(itemChildren.at(item));
+  if (children)
+  {
+    g_object_ref(children);
+  }
+  return children;
 }
 
 void Navpane::onListItemSetup(GtkListItem *li)
@@ -263,16 +279,24 @@ void Navpane::onListItemSetup(GtkListItem *li)
 
 void Navpane::onListItemBind(GtkListItem *li)
 {
+  if (inserting)
+  {
+    deferredBindItems.push(li);
+    g_object_ref(li);
+    return;
+  }
   GtkTreeExpander *expander = GTK_TREE_EXPANDER(gtk_list_item_get_child(li));
   GtkLabel *label = GTK_LABEL(gtk_tree_expander_get_child(expander));
   GtkTreeListRow *row = GTK_TREE_LIST_ROW(gtk_list_item_get_item(li));
   gtk_tree_expander_set_list_row(expander, row);
-  const char *labelText = gtk_string_object_get_string(
-    GTK_STRING_OBJECT(
-      gtk_tree_list_row_get_item(row)
-    )
+  GtkStringObject *labelObj = GTK_STRING_OBJECT(gtk_tree_list_row_get_item(row));
+  gtk_tree_expander_set_hide_expander(
+    expander,
+    g_list_model_get_n_items(G_LIST_MODEL(itemChildren.at(labelObj))) == 0
   );
+  const char *labelText = gtk_string_object_get_string(labelObj);
   gtk_label_set_text(label, labelText);
+  g_object_unref(labelObj);
   if (gtk_tree_list_row_get_depth(row) == DEPTH_EXPERIMENT)
   {
     gtk_list_item_set_focusable(li, false);
@@ -301,10 +325,12 @@ void Navpane::onSelectionChange()
 
 void Navpane::appendItemChildren(GtkStringList *list, GtkStringList *children)
 {
-  itemChildren[g_list_model_get_item(
+  GtkStringObject *item = GTK_STRING_OBJECT(g_list_model_get_item(
     G_LIST_MODEL(list),
     g_list_model_get_n_items(G_LIST_MODEL(list)) - 1
-  )] = children;
+  ));
+  itemChildren[item] = children;
+  g_object_unref(item);
 }
 
 bool Navpane::eraseStringListItem(GtkStringList *list, const std::string &str)
@@ -317,4 +343,17 @@ bool Navpane::eraseStringListItem(GtkStringList *list, const std::string &str)
   itemChildren.erase(g_list_model_get_item(G_LIST_MODEL(list), i));
   gtk_string_list_splice(list, i, 1, nullptr);
   return true;
+}
+
+void Navpane::bindPendingItems()
+{
+  if (inserting)
+  {
+    throw std::logic_error("Still inserting");
+  }
+  for (; !deferredBindItems.empty(); deferredBindItems.pop())
+  {
+    onListItemBind(deferredBindItems.front());
+    g_object_unref(deferredBindItems.front());
+  }
 }

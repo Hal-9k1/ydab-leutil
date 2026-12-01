@@ -86,11 +86,21 @@ void Lifecycle::init()
 
   UILoader dialogs(pResourceFile_res_dialogs_ui, resourceLength_res_dialogs_ui);
   chooseObjectDialog = GTK_FILE_DIALOG(dialogs["chooseAll"]);
+  g_object_ref(chooseObjectDialog);
   chooseProgramDialog = GTK_FILE_DIALOG(dialogs["chooseProgram"]);
+  g_object_ref(chooseProgramDialog);
   chooseSpectrumDialog = GTK_FILE_DIALOG(dialogs["chooseSpectrum"]);
+  g_object_ref(chooseSpectrumDialog);
 
   gtk_widget_set_visible(GTK_WIDGET(win), true);
   gtk_window_present(win);
+
+  // TESTING
+  pNavpane->addProgram("foobar");
+  pNavpane->addProgram("bazber");
+  pNavpane->addProgram("bordon");
+  pNavpane->addProgram("ganerp");
+  pNavpane->selectProgram("bordon");
 }
 
 void Lifecycle::onToggleNavpane()
@@ -152,13 +162,19 @@ void Lifecycle::onDialogComplete(DialogIntent &intent)
       {
         if (intent.type == DialogIntent::ANY)
         {
+          // failed to read header, hopefully it's a spectrum
           intent.type = DialogIntent::SPECTRUM;
         }
         else
         {
-          // expected a program but failed to read header
+          // expected a program but failed to read header... TODO tell user
           return;
         }
+      }
+      else if (intent.type == DialogIntent::ANY)
+      {
+        // successfully read the header, treat it as a program
+        intent.type = DialogIntent::PROGRAM;
       }
     }
     if (intent.type == DialogIntent::PROGRAM)

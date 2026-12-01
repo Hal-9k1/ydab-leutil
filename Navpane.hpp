@@ -3,6 +3,7 @@
 #include <string>
 #include <unordered_map>
 #include <utility>
+#include <queue>
 #include "ModelRepository.hpp"
 #include "UILoader.hpp"
 #include "Spectrum.hpp"
@@ -31,12 +32,14 @@ private:
 
   ModelRepository &models;
   bool visible;
+  bool inserting;
   Workspace *pWorkspace;
   GtkRevealer *revealer;
   GtkSingleSelection *selModel;
   GtkTreeListModel *treeListModel;
   Tree<Tree<GtkStringList *>> navtreeModel;
   std::unordered_map<gpointer, GtkStringList *> itemChildren;
+  std::queue<GtkListItem *> deferredBindItems;
 
   GListModel *onTreeListExploreChildren(gpointer item);
   void onListItemSetup(GtkListItem *li);
@@ -44,4 +47,5 @@ private:
   void onSelectionChange();
   void appendItemChildren(GtkStringList *list, GtkStringList *children);
   bool eraseStringListItem(GtkStringList *list, const std::string &str);
+  void bindPendingItems();
 };
