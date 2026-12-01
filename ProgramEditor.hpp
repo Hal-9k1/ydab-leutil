@@ -19,6 +19,7 @@ public:
     Spectrometer &spec
   );
   void open(Program &program);
+  void openGhost(const std::string &name);
 
 private:
   ModelRepository &models;

@@ -96,10 +96,14 @@ void Lifecycle::init()
   gtk_window_present(win);
 
   // TESTING
-  pNavpane->addProgram(models.createProgram("foobar").getName());
-  pNavpane->addProgram(models.createProgram("bazber").getName());
-  pNavpane->addProgram(models.createProgram("bordon").getName());
-  pNavpane->addProgram(models.createProgram("ganerp").getName());
+  //pNavpane->addProgram(models.createProgram("foobar").getName());
+  //pNavpane->addProgram(models.createProgram("bazber").getName());
+  //pNavpane->addProgram(models.createProgram("bordon").getName());
+  //pNavpane->addProgram(models.createProgram("ganerp").getName());
+  pNavpane->addProgram("foobar");
+  pNavpane->addProgram("bazber");
+  pNavpane->addProgram("bordon");
+  pNavpane->addProgram("ganerp");
   pNavpane->addSpectrum(models.createSpectrum(
     "the first one",
     "001",

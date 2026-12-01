@@ -25,6 +25,11 @@ void ProgramEditor::open(Program &program)
   // TODO draw
 }
 
+void ProgramEditor::openGhost(const std::string &name)
+{
+  (void)name;
+}
+
 void ProgramEditor::run()
 {
 

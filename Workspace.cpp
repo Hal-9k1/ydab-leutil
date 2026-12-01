@@ -35,6 +35,13 @@ void Workspace::openSpectrum(const std::string &name)
 
 void Workspace::openProgram(const std::string &name)
 {
-  editor.open(models.getProgram(name));
+  if (models.programExists(name))
+  {
+    editor.open(models.getProgram(name));
+  }
+  else
+  {
+    editor.openGhost(name);
+  }
   gtk_stack_set_visible_child(stack, editorContainer);
 }
