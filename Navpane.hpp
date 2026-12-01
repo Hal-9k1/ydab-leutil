@@ -44,6 +44,7 @@ private:
   GListModel *onTreeListExploreChildren(gpointer item);
   void onListItemSetup(GtkListItem *li);
   void onListItemBind(GtkListItem *li);
+  void onListItemUnbind(GtkListItem *li);
   void onSelectionChange();
   void appendItemChildren(GtkStringList *list, GtkStringList *children);
   bool eraseStringListItem(GtkStringList *list, const std::string &str);

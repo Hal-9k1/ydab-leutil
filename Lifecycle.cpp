@@ -96,11 +96,37 @@ void Lifecycle::init()
   gtk_window_present(win);
 
   // TESTING
-  pNavpane->addProgram("foobar");
-  pNavpane->addProgram("bazber");
-  pNavpane->addProgram("bordon");
-  pNavpane->addProgram("ganerp");
-  pNavpane->selectProgram("bordon");
+  pNavpane->addProgram(models.createProgram("foobar").getName());
+  pNavpane->addProgram(models.createProgram("bazber").getName());
+  pNavpane->addProgram(models.createProgram("bordon").getName());
+  pNavpane->addProgram(models.createProgram("ganerp").getName());
+  pNavpane->addSpectrum(models.createSpectrum(
+    "the first one",
+    "001",
+    "foobar"
+  ));
+  pNavpane->addSpectrum(models.createSpectrum(
+    "the first one",
+    "001",
+    "ganerp"
+  ));
+  pNavpane->addSpectrum(models.createSpectrum(
+    "the second one",
+    "001",
+    "foobar"
+  ));
+  Spectrum &spec = models.createSpectrum(
+    "the first one",
+    "002",
+    "foobar"
+  );
+  pNavpane->addSpectrum(spec);
+  pNavpane->addSpectrum(models.createSpectrum(
+    "the first one",
+    "001",
+    "bordon"
+  ));
+  pNavpane->selectSpectrum(spec);
 }
 
 void Lifecycle::onToggleNavpane()

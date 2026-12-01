@@ -10,9 +10,30 @@
 #include "res/navpaneItem.ui.hpp"
 #include "res/text2-symbolic.svg.hpp"
 
-#define DEPTH_PROGRAM 1
-#define DEPTH_EXPERIMENT 2
-#define DEPTH_SPECTRUM 3
+#define DEPTH_PROGRAM 0
+#define DEPTH_EXPERIMENT 1
+#define DEPTH_SPECTRUM 2
+
+static int uintToBool(GBinding *, const GValue *from, GValue *to, gpointer)
+{
+  g_value_set_boolean(to, (bool)g_value_get_uint(from));
+  return (int)true;
+}
+
+static int uintToNotBool(GBinding *, const GValue *from, GValue *to, gpointer)
+{
+  g_value_set_boolean(to, !(bool)g_value_get_uint(from));
+  return (int)true;
+}
+
+static int treeRowToDepthMatch(GBinding *, const GValue *from, GValue *to, gpointer userdata)
+{
+  guint matchDepth = GPOINTER_TO_UINT(userdata);
+  GtkTreeListRow *row = GTK_TREE_LIST_ROW(g_value_get_object(from));
+  guint depth = row ? gtk_tree_list_row_get_depth(row) : 0;
+  g_value_set_boolean(to, depth == matchDepth);
+  return (int)true;
+}
 
 Navpane::Navpane(const UILoader &ui, ModelRepository &models)
   : models(models), visible(true), inserting(false)
@@ -32,6 +53,15 @@ Navpane::Navpane(const UILoader &ui, ModelRepository &models)
     nullptr
   );
   selModel = gtk_single_selection_new(G_LIST_MODEL(treeListModel));
+  g_signal_connect(
+    selModel,
+    "selection-changed",
+    G_CALLBACK(+[](GtkSelectionModel *, guint, guint, gpointer userdata)
+    {
+      static_cast<Navpane *>(userdata)->onSelectionChange();
+    }),
+    this
+  );
   GtkListItemFactory *itemFactory = gtk_signal_list_item_factory_new();
   g_signal_connect(
     itemFactory,
@@ -48,6 +78,15 @@ Navpane::Navpane(const UILoader &ui, ModelRepository &models)
     G_CALLBACK(+[](GtkSignalListItemFactory *, GtkListItem *li, gpointer userdata)
     {
       static_cast<Navpane *>(userdata)->onListItemBind(li);
+    }),
+    this
+  );
+  g_signal_connect(
+    itemFactory,
+    "unbind",
+    G_CALLBACK(+[](GtkSignalListItemFactory *, GtkListItem *li, gpointer userdata)
+    {
+      static_cast<Navpane *>(userdata)->onListItemUnbind(li);
     }),
     this
   );
@@ -88,10 +127,10 @@ void Navpane::selectSpectrum(const Spectrum &spectrum)
     gtk_string_list_find(programTree.first, spectrum.getExperimentId().data())
   );
   gtk_tree_list_row_set_expanded(experimentRow, true);
-  auto experimentTree = navtreeModel.second.at(spectrum.getProgramName());
+  auto spectrumList = programTree.second.at(spectrum.getExperimentId());
   GtkTreeListRow *spectrumRow = gtk_tree_list_row_get_child_row(
     experimentRow,
-    gtk_string_list_find(experimentTree.first, spectrum.getName().data())
+    gtk_string_list_find(spectrumList, spectrum.getName().data())
   );
   gtk_single_selection_set_selected(selModel, gtk_tree_list_row_get_position(spectrumRow));
   //g_free(spectrumRow);
@@ -199,12 +238,6 @@ void Navpane::toggle()
   gtk_revealer_set_reveal_child(revealer, visible);
 }
 
-static int uintToBool(GBinding *, const GValue *from, GValue *to, gpointer)
-{
-  g_value_set_boolean(to, (bool)g_value_get_uint(from));
-  return (int)true;
-}
-
 void Navpane::bindNotEmpty(GObject *dst, const char *dstProp)
 {
   g_object_bind_property_full(
@@ -218,15 +251,6 @@ void Navpane::bindNotEmpty(GObject *dst, const char *dstProp)
     nullptr,
     nullptr
   );
-}
-
-static int treeRowToDepthMatch(GBinding *, const GValue *from, GValue *to, gpointer userdata)
-{
-  guint matchDepth = GPOINTER_TO_UINT(userdata);
-  GtkTreeListRow *row = GTK_TREE_LIST_ROW(g_value_get_object(from));
-  guint depth = row ? gtk_tree_list_row_get_depth(row) : 0;
-  g_value_set_boolean(to, depth == matchDepth);
-  return (int)true;
 }
 
 void Navpane::bindIsProgramSelected(GObject *dst, const char *dstProp)
@@ -272,7 +296,6 @@ GListModel *Navpane::onTreeListExploreChildren(gpointer item)
 void Navpane::onListItemSetup(GtkListItem *li)
 {
   gtk_list_item_set_activatable(li, false);
-  gtk_list_item_set_focusable(li, false);
   UILoader loader(pResourceFile_res_navpaneItem_ui, resourceLength_res_navpaneItem_ui);
   gtk_list_item_set_child(li, GTK_WIDGET(loader["item"]));
 }
@@ -290,16 +313,41 @@ void Navpane::onListItemBind(GtkListItem *li)
   GtkTreeListRow *row = GTK_TREE_LIST_ROW(gtk_list_item_get_item(li));
   gtk_tree_expander_set_list_row(expander, row);
   GtkStringObject *labelObj = GTK_STRING_OBJECT(gtk_tree_list_row_get_item(row));
-  gtk_tree_expander_set_hide_expander(
-    expander,
-    g_list_model_get_n_items(G_LIST_MODEL(itemChildren.at(labelObj))) == 0
-  );
+  GtkStringList *children = itemChildren.at(labelObj);
+  if (children)
+  {
+    GBinding *binding = g_object_bind_property_full(
+      itemChildren.at(labelObj),
+      "n-items",
+      expander,
+      "hide-expander",
+      G_BINDING_SYNC_CREATE,
+      uintToNotBool,
+      nullptr,
+      nullptr,
+      nullptr
+    );
+    g_object_ref(binding);
+    g_object_set_data_full(G_OBJECT(li), "countExpanderBinding", G_OBJECT(binding), g_object_unref);
+  }
+  else
+  {
+    gtk_tree_expander_set_hide_expander(expander, true);
+  }
   const char *labelText = gtk_string_object_get_string(labelObj);
   gtk_label_set_text(label, labelText);
   g_object_unref(labelObj);
-  if (gtk_tree_list_row_get_depth(row) == DEPTH_EXPERIMENT)
+  gtk_list_item_set_selectable(li, gtk_tree_list_row_get_depth(row) != DEPTH_EXPERIMENT);
+  gtk_list_item_set_focusable(li, gtk_tree_list_row_get_depth(row) != DEPTH_EXPERIMENT);
+}
+
+void Navpane::onListItemUnbind(GtkListItem *li)
+{
+  GBinding *binding = G_BINDING(g_object_steal_data(G_OBJECT(li), "countExpanderBinding"));
+  if (binding)
   {
-    gtk_list_item_set_focusable(li, false);
+    g_binding_unbind(binding);
+    g_object_unref(binding);
   }
 }
 
@@ -310,13 +358,14 @@ void Navpane::onSelectionChange()
   {
     return;
   }
+  guint depth = gtk_tree_list_row_get_depth(row);
   GtkStringObject *strObj = GTK_STRING_OBJECT(gtk_tree_list_row_get_item(row));
   const char *str = gtk_string_object_get_string(strObj);
-  if (gtk_tree_list_row_get_depth(row) == DEPTH_PROGRAM)
+  if (depth == DEPTH_PROGRAM)
   {
     pWorkspace->openProgram(str);
   }
-  else
+  else if (depth == DEPTH_SPECTRUM)
   {
     pWorkspace->openSpectrum(str);
   }
