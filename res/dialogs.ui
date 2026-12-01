@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <object id="chooseAll" class="GtkFileDialog">
+    <property name="filters">
+      <object class="GListStore">
+        <property name="item-type">GtkFileFilter</property>
+        <child>
+          <object class="GtkFileFilter">
+            <property name="name">Programs (*.ypf) and Spectra (*.csv)</property>
+            <mime-types>
+              <mime-type>text/csv</mime-type>
+              <mime-type>application/octet-stream</mime-type>
+            </mime-types>
+            <patterns>
+              <pattern>*.ypf</pattern>
+            </patterns>
+          </object>
+        </child>
+      </object>
+    </property>
+  </object>
+  <object id="chooseProgram" class="GtkFileDialog">
+    <property name="filters">
+      <object class="GListStore">
+        <property name="item-type">GtkFileFilter</property>
+        <child>
+          <object class="GtkFileFilter">
+            <property name="name">Programs (*.ypf)</property>
+            <mime-types>
+              <mime-type>application/octet-stream</mime-type>
+            </mime-types>
+            <patterns>
+              <pattern>*.ypf</pattern>
+            </patterns>
+          </object>
+        </child>
+      </object>
+    </property>
+  </object>
+  <object id="chooseSpectrum" class="GtkFileDialog">
+    <property name="filters">
+      <object class="GListStore">
+        <property name="item-type">GtkFileFilter</property>
+        <child>
+          <object class="GtkFileFilter">
+            <property name="name">Spectra (*.csv)</property>
+            <mime-types>
+              <mime-type>text/csv</mime-type>
+            </mime-types>
+          </object>
+        </child>
+      </object>
+    </property>
+  </object>
+</interface>

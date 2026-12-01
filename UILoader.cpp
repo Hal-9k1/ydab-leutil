@@ -1,4 +1,5 @@
 #include "UILoader.hpp"
+#include <stdexcept>
 
 UILoader::UILoader(const char *src, unsigned int len)
 {
@@ -13,7 +14,12 @@ UILoader::~UILoader()
 
 GObject *UILoader::operator[](const char *name) const
 {
-  return gtk_builder_get_object(builder, name);
+  GObject *obj = gtk_builder_get_object(builder, name);
+  if (!obj)
+  {
+    throw std::logic_error("UILoader: id does not exist");
+  }
+  return obj;
 }
 
 void buttonAddResImage(GtkButton *btn, const char *src, unsigned int len)

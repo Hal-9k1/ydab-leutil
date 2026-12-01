@@ -1,16 +1,33 @@
 #pragma once
 #include <gtk/gtk.h>
 #include <memory>
+#include <fstream>
 #include "ModelRepository.hpp"
 #include "Workspace.hpp"
 #include "Navpane.hpp"
 #include "Spectrometer.hpp"
+
+class Lifecycle;
+
+struct DialogIntent
+{
+  Lifecycle *pLifecycle;
+  bool isSave;
+  std::fstream file;
+  enum
+  {
+    ANY,
+    PROGRAM,
+    SPECTRUM,
+  } type;
+};
 
 class Lifecycle
 {
 public:
   Lifecycle(GtkApplication *app);
   void init();
+  void onDialogComplete(DialogIntent &di);
 
 private:
   GtkApplication *app;
@@ -19,6 +36,9 @@ private:
   GtkWindow *win;
   std::unique_ptr<Workspace> pWorkspace;
   std::unique_ptr<Navpane> pNavpane;
+  GtkFileDialog *chooseObjectDialog;
+  GtkFileDialog *chooseProgramDialog;
+  GtkFileDialog *chooseSpectrumDialog;
 
   void onToggleNavpane();
   void onNewProgram();

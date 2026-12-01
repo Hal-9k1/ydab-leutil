@@ -2,17 +2,49 @@
 
 #include <gtk/gtk.h>
 #include <memory>
+#include <fstream>
+#include <string>
 #include "UILoader.hpp"
 #include "Navpane.hpp"
 #include "Workspace.hpp"
 #include "ModelRepository.hpp"
 #include "Spectrometer.hpp"
 #include "res/main.ui.hpp"
+#include "res/dialogs.ui.hpp"
+#include "Program.hpp"
 
 template <void (Lifecycle::*M)()>
 static void callback(GSimpleAction *, GVariant *, gpointer userdata)
 {
   (static_cast<Lifecycle *>(userdata)->*M)();
+}
+
+static void dialogCallback(GObject *src, GAsyncResult *res, gpointer userdata)
+{
+  DialogIntent *pObj = static_cast<DialogIntent *>(userdata);
+  GFile *file = nullptr;
+  std::ios_base::openmode mode;
+  if (pObj->isSave)
+  {
+    file = gtk_file_dialog_save_finish(GTK_FILE_DIALOG(src), res, nullptr);
+    mode = std::ios_base::out | std::ios_base::trunc | std::ios_base::binary;
+  }
+  else
+  {
+    file = gtk_file_dialog_open_finish(GTK_FILE_DIALOG(src), res, nullptr);
+    mode = std::ios_base::in | std::ios_base::binary;
+  }
+  if (file)
+  {
+    char *path = g_file_get_path(file);
+    if (path)
+    {
+      pObj->file.open(path, mode);
+      g_free(path);
+      pObj->pLifecycle->onDialogComplete(*pObj);
+    }
+  }
+  delete pObj;
 }
 
 Lifecycle::Lifecycle(GtkApplication *app)
@@ -51,6 +83,12 @@ void Lifecycle::init()
   pNavpane->bindNotEmpty(G_OBJECT(g_action_map_lookup_action(map, "unloadActive")), "enabled");
   pNavpane->bindNotEmpty(G_OBJECT(g_action_map_lookup_action(map, "deleteActive")), "enabled");
   pNavpane->bindNotEmpty(G_OBJECT(g_action_map_lookup_action(map, "saveActive")), "enabled");
+
+  UILoader dialogs(pResourceFile_res_dialogs_ui, resourceLength_res_dialogs_ui);
+  chooseObjectDialog = GTK_FILE_DIALOG(dialogs["chooseAll"]);
+  chooseProgramDialog = GTK_FILE_DIALOG(dialogs["chooseProgram"]);
+  chooseSpectrumDialog = GTK_FILE_DIALOG(dialogs["chooseSpectrum"]);
+
   gtk_widget_set_visible(GTK_WIDGET(win), true);
   gtk_window_present(win);
 }
@@ -67,19 +105,77 @@ void Lifecycle::onNewProgram()
 
 void Lifecycle::onOpenGeneric()
 {
-
+  gtk_file_dialog_open(
+    chooseObjectDialog,
+    win,
+    nullptr,
+    dialogCallback,
+    new DialogIntent { this, false, {}, DialogIntent::ANY }
+  );
 }
 
 void Lifecycle::onOpenProgram()
 {
-
+  gtk_file_dialog_open(
+    chooseProgramDialog,
+    win,
+    nullptr,
+    dialogCallback,
+    new DialogIntent { this, false, {}, DialogIntent::PROGRAM }
+  );
 }
 
 void Lifecycle::onOpenSpectrum()
 {
-
+  gtk_file_dialog_open(
+    chooseSpectrumDialog,
+    win,
+    nullptr,
+    dialogCallback,
+    new DialogIntent { this, false, {}, DialogIntent::SPECTRUM }
+  );
 }
 
+void Lifecycle::onDialogComplete(DialogIntent &intent)
+{
+  if (intent.isSave)
+  {
+    // TODO
+  }
+  else if (intent.file.is_open())
+  {
+    std::string programName;
+    if (intent.type != DialogIntent::SPECTRUM)
+    {
+      programName = readProgramFileHeader(intent.file);
+      if (programName.empty())
+      {
+        if (intent.type == DialogIntent::ANY)
+        {
+          intent.type = DialogIntent::SPECTRUM;
+        }
+        else
+        {
+          // expected a program but failed to read header
+          return;
+        }
+      }
+    }
+    if (intent.type == DialogIntent::PROGRAM)
+    {
+      Program &program = models.createProgram(programName);
+      program.loadFromFileBody(intent.file);
+      pNavpane->addProgram(program.getName());
+      pNavpane->selectProgram(program.getName());
+    }
+    else
+    {
+      //Spectrum &spectrum = models.createSpectrum();
+      //pNavpane->addSpectrum(spectrum);
+    }
+  }
+}
+// TODO: all those down there
 void Lifecycle::onCloseAll()
 {
 

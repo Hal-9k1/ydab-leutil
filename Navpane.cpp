@@ -73,6 +73,32 @@ void Navpane::selectProgram(const std::string &name)
   g_free(row);
 }
 
+void Navpane::selectSpectrum(const Spectrum &spectrum)
+{
+  visible = true;
+  gtk_revealer_set_reveal_child(revealer, visible);
+  GtkTreeListRow *programRow = gtk_tree_list_model_get_child_row(
+    treeListModel,
+    gtk_string_list_find(navtreeModel.first, spectrum.getProgramName().data())
+  );
+  gtk_tree_list_row_set_expanded(programRow, true);
+  auto programTree = navtreeModel.second.at(spectrum.getProgramName());
+  GtkTreeListRow *experimentRow = gtk_tree_list_row_get_child_row(
+    programRow,
+    gtk_string_list_find(programTree.first, spectrum.getExperimentId().data())
+  );
+  gtk_tree_list_row_set_expanded(experimentRow, true);
+  auto experimentTree = navtreeModel.second.at(spectrum.getProgramName());
+  GtkTreeListRow *spectrumRow = gtk_tree_list_row_get_child_row(
+    experimentRow,
+    gtk_string_list_find(experimentTree.first, spectrum.getName().data())
+  );
+  gtk_single_selection_set_selected(selModel, gtk_tree_list_row_get_position(spectrumRow));
+  g_free(spectrumRow);
+  g_free(experimentRow);
+  g_free(programRow);
+}
+
 void Navpane::setWorkspace(Workspace &workspace)
 {
   pWorkspace = &workspace;

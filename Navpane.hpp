@@ -13,8 +13,9 @@ class Navpane
 {
 public:
   Navpane(const UILoader &ui, ModelRepository &models);
-  void selectProgram(const std::string &name);
   void setWorkspace(Workspace &workspace);
+  void selectProgram(const std::string &name);
+  void selectSpectrum(const Spectrum &spectrum);
   void addProgram(const std::string &name);
   void deleteProgram(const std::string &name);
   void addSpectrum(const Spectrum &spectrum);
