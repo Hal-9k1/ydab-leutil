@@ -22,11 +22,17 @@ GObject *UILoader::operator[](const char *name) const
   return obj;
 }
 
-void buttonAddResImage(GtkButton *btn, const char *src, unsigned int len)
+GdkPaintable *createResTexture(const char *src, unsigned int len)
 {
   GBytes *bytes = g_bytes_new_static(src, len);
   GdkPaintable *tex = GDK_PAINTABLE(gdk_texture_new_from_bytes(bytes, nullptr));
   g_bytes_unref(bytes);
+  return tex;
+}
+
+void buttonAddResImage(GtkButton *btn, const char *src, unsigned int len)
+{
+  GdkPaintable *tex = createResTexture(src, len);
   GtkWidget *image = gtk_image_new_from_paintable(tex);
   g_object_unref(tex);
   gtk_button_set_child(btn, image);

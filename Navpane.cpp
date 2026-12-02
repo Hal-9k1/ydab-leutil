@@ -10,6 +10,7 @@
 #include "UILoader.hpp"
 #include "res/navpaneItem.ui.hpp"
 #include "res/text2-symbolic.svg.hpp"
+#include "res/applications-science-symbolic.svg.hpp"
 
 #define DEPTH_PROGRAM 0
 #define DEPTH_EXPERIMENT 1
@@ -36,9 +37,21 @@ static int treeRowToDepthMatch(GBinding *, const GValue *from, GValue *to, gpoin
   return (int)true;
 }
 
-Navpane::Navpane(const UILoader &ui, ModelRepository &models)
-  : models(models), visible(true), inserting(false)
+Navpane::Navpane(
+  const UILoader &ui,
+  ModelRepository &models,
+  GdkPaintable *programIcon,
+  GdkPaintable *spectrumIcon
+) : models(models),
+    visible(true),
+    inserting(false),
+    programIcon(programIcon),
+    spectrumIcon(spectrumIcon)
 {
+  experimentIcon = createResTexture(
+    pResourceFile_res_applications_science_symbolic_svg,
+    resourceLength_res_applications_science_symbolic_svg
+  );
   revealer = GTK_REVEALER(ui["navpane-revealer"]);
   GtkListView *navtree = GTK_LIST_VIEW(ui["navpane"]);
   navtreeModel.first = gtk_string_list_new(nullptr);
@@ -55,11 +68,11 @@ Navpane::Navpane(const UILoader &ui, ModelRepository &models)
   );
   selModel = gtk_single_selection_new(G_LIST_MODEL(treeListModel));
   g_signal_connect(
-    selModel,
-    "selection-changed",
-    G_CALLBACK(+[](GtkSelectionModel *, guint, guint, gpointer userdata)
+    navtree,
+    "activate",
+    G_CALLBACK(+[](GtkListView *, guint pos, gpointer userdata)
     {
-      static_cast<Navpane *>(userdata)->onSelectionChange();
+      static_cast<Navpane *>(userdata)->onActivate(pos);
     }),
     this
   );
@@ -269,28 +282,6 @@ void Navpane::bindIsProgramSelected(GObject *dst, const char *dstProp) const
   );
 }
 
-std::optional<std::string> Navpane::getSelectedProgramName() const
-{
-  GtkTreeListRow *row = gtk_tree_list_model_get_row(
-    treeListModel,
-    gtk_single_selection_get_selected(selModel)
-  );
-  if (!row)
-  {
-    return std::nullopt;
-  }
-  if (gtk_tree_list_row_get_depth(row) != DEPTH_PROGRAM)
-  {
-    g_object_unref(row);
-    return std::nullopt;
-  }
-  GtkStringObject *strObj = GTK_STRING_OBJECT(gtk_tree_list_row_get_item(row));
-  std::string ret = gtk_string_object_get_string(strObj);
-  g_object_unref(strObj);
-  g_object_unref(row);
-  return ret;
-}
-
 void Navpane::bindIsSpectrumSelected(GObject *dst, const char *dstProp) const
 {
   g_object_bind_property_full(
@@ -304,28 +295,6 @@ void Navpane::bindIsSpectrumSelected(GObject *dst, const char *dstProp) const
     GUINT_TO_POINTER(DEPTH_SPECTRUM),
     nullptr
   );
-}
-
-Spectrum *Navpane::getSelectedSpectrum() const
-{
-  GtkTreeListRow *row = gtk_tree_list_model_get_row(
-    treeListModel,
-    gtk_single_selection_get_selected(selModel)
-  );
-  if (!row)
-  {
-    return nullptr;
-  }
-  if (gtk_tree_list_row_get_depth(row) != DEPTH_SPECTRUM)
-  {
-    g_object_unref(row);
-    return nullptr;
-  }
-  GtkStringObject *strObj = GTK_STRING_OBJECT(gtk_tree_list_row_get_item(row));
-  Spectrum *ret = &models.getSpectrum(gtk_string_object_get_string(strObj));
-  g_object_unref(strObj);
-  g_object_unref(row);
-  return ret;
 }
 
 void Navpane::clear()
@@ -345,7 +314,6 @@ GListModel *Navpane::onTreeListExploreChildren(gpointer item)
 
 void Navpane::onListItemSetup(GtkListItem *li)
 {
-  gtk_list_item_set_activatable(li, false);
   UILoader loader(pResourceFile_res_navpaneItem_ui, resourceLength_res_navpaneItem_ui);
   gtk_list_item_set_child(li, GTK_WIDGET(loader["item"]));
 }
@@ -360,10 +328,13 @@ void Navpane::onListItemBind(GtkListItem *li)
   }
   GtkTreeExpander *expander = GTK_TREE_EXPANDER(gtk_list_item_get_child(li));
   GtkWidget *box = GTK_WIDGET(gtk_tree_expander_get_child(expander));
-  //GtkImage *icon = GTK_IMAGE(gtk_widget_get_first_child(box));
+  GtkImage *icon = GTK_IMAGE(gtk_widget_get_first_child(box));
   GtkLabel *label = GTK_LABEL(gtk_widget_get_last_child(box));
   GtkTreeListRow *row = GTK_TREE_LIST_ROW(gtk_list_item_get_item(li));
   gtk_tree_expander_set_list_row(expander, row);
+  guint depth = gtk_tree_list_row_get_depth(row);
+  GdkPaintable *icons[]{ programIcon, experimentIcon, spectrumIcon };
+  gtk_image_set_from_paintable(icon, icons[depth]);
   GtkStringObject *labelObj = GTK_STRING_OBJECT(gtk_tree_list_row_get_item(row));
   GtkStringList *children = itemChildren.at(labelObj);
   if (children)
@@ -389,8 +360,7 @@ void Navpane::onListItemBind(GtkListItem *li)
   const char *labelText = gtk_string_object_get_string(labelObj);
   gtk_label_set_text(label, labelText);
   g_object_unref(labelObj);
-  gtk_list_item_set_selectable(li, gtk_tree_list_row_get_depth(row) != DEPTH_EXPERIMENT);
-  gtk_list_item_set_focusable(li, gtk_tree_list_row_get_depth(row) != DEPTH_EXPERIMENT);
+  gtk_list_item_set_activatable(li, depth != DEPTH_EXPERIMENT);
 }
 
 void Navpane::onListItemUnbind(GtkListItem *li)
@@ -403,9 +373,9 @@ void Navpane::onListItemUnbind(GtkListItem *li)
   }
 }
 
-void Navpane::onSelectionChange()
+void Navpane::onActivate(guint i)
 {
-  GtkTreeListRow *row = GTK_TREE_LIST_ROW(gtk_single_selection_get_selected_item(selModel));
+  GtkTreeListRow *row = gtk_tree_list_model_get_row(treeListModel, i);
   if (!row)
   {
     return;

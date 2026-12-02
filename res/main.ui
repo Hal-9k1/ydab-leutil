@@ -49,7 +49,7 @@
                     <child>
                       <object class="GtkButton">
                         <property name="icon-name">window-close-symbolic</property>
-                        <property name="tooltip-text">Close program/spectrum</property>
+                        <property name="tooltip-text">Unload program/spectrum</property>
                         <property name="action-name">app.unloadActive</property>
                       </object>
                     </child>
@@ -132,7 +132,7 @@
                         <child>
                           <object class="GtkButton">
                             <property name="icon-name">window-close-symbolic</property>
-                            <property name="tooltip-text">Close spectrum</property>
+                            <property name="tooltip-text">Unload spectrum</property>
                             <property name="action-name">app.unloadActive</property>
                           </object>
                         </child>
@@ -213,7 +213,7 @@
                         <child>
                           <object class="GtkButton">
                             <property name="icon-name">window-close-symbolic</property>
-                            <property name="tooltip-text">Close program</property>
+                            <property name="tooltip-text">Unload program</property>
                             <property name="action-name">app.unloadActive</property>
                           </object>
                         </child>
@@ -286,7 +286,7 @@
         <attribute name="action">app.open</attribute>
       </item>
       <item>
-        <attribute name="label">Close all</attribute>
+        <attribute name="label">Unload all</attribute>
         <attribute name="action">app.closeAll</attribute>
       </item>
     </section>

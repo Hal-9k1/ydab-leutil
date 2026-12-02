@@ -15,7 +15,12 @@ class Spectrum;
 class Navpane
 {
 public:
-  Navpane(const UILoader &ui, ModelRepository &models);
+  Navpane(
+    const UILoader &ui,
+    ModelRepository &models,
+    GdkPaintable *programIcon,
+    GdkPaintable *spectrumIcon
+  );
   void setWorkspace(Workspace &workspace);
   void selectProgram(const std::string &name);
   void selectSpectrum(const Spectrum &spectrum);
@@ -26,9 +31,7 @@ public:
   void toggle();
   void bindNotEmpty(GObject *dst, const char *dstProp) const;
   void bindIsProgramSelected(GObject *dst, const char *dstProp) const;
-  std::optional<std::string> getSelectedProgramName() const;
   void bindIsSpectrumSelected(GObject *dst, const char *dstProp) const;
-  Spectrum *getSelectedSpectrum() const;
   void clear();
 
 private:
@@ -38,6 +41,9 @@ private:
   ModelRepository &models;
   bool visible;
   bool inserting;
+  GdkPaintable *programIcon;
+  GdkPaintable *spectrumIcon;
+  GdkPaintable *experimentIcon;
   Workspace *pWorkspace;
   GtkRevealer *revealer;
   GtkSingleSelection *selModel;
@@ -50,7 +56,7 @@ private:
   void onListItemSetup(GtkListItem *li);
   void onListItemBind(GtkListItem *li);
   void onListItemUnbind(GtkListItem *li);
-  void onSelectionChange();
+  void onActivate(guint i);
   void appendItemChildren(GtkStringList *list, GtkStringList *children);
   bool eraseStringListItem(GtkStringList *list, const std::string &str);
   void bindPendingItems();

@@ -1,0 +1,19 @@
+<interface>
+  <object id="item" class="GtkButton">
+    <property name="child">
+      <object class="GtkBox">
+        <child>
+          <object id="icon" class="GtkImage" />
+        </child>
+        <child>
+          <object id="label" class="GtkLabel" />
+        </child>
+        <child>
+          <object id="close" class="GtkButton">
+            <property name="icon-name">window-close-symbolic</property>
+          </object>
+        </child>
+      </object>
+    </property>
+  </object>
+</interface>

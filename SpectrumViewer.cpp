@@ -43,9 +43,6 @@ SpectrumViewer::SpectrumViewer(const UILoader &ui, ModelRepository &models, Navp
     }),
     this
   );
-  navpane.bindIsSpectrumSelected(G_OBJECT(ui["spectrum-reset-zoom"]), "sensitive");
-  navpane.bindIsSpectrumSelected(G_OBJECT(ui["spectrum-transform"]), "sensitive");
-  navpane.bindIsSpectrumSelected(G_OBJECT(ui["spectrum-reset-zoom"]), "sensitive");
   g_signal_connect(
     ui["spectrum-transform"],
     "clicked",

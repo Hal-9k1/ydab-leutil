@@ -15,6 +15,8 @@
 #include "Spectrum.hpp"
 #include "res/main.ui.hpp"
 #include "res/dialogs.ui.hpp"
+#include "res/charge-symbolic.svg.hpp"
+#include "res/list-symbolic.svg.hpp"
 
 template <void (Lifecycle::*M)()>
 static void callback(GSimpleAction *, GVariant *, gpointer userdata)
@@ -61,8 +63,23 @@ void Lifecycle::init()
   gtk_window_set_application(win, app);
   gtk_menu_button_set_menu_model(GTK_MENU_BUTTON(ui["menuBtn"]), G_MENU_MODEL(ui["menu"]));
   pMsgBox = std::make_unique<MessageBox>(win);
-  pNavpane = std::make_unique<Navpane>(ui, models);
-  pWorkspace = std::make_unique<Workspace>(ui, models, *pNavpane, spectrometer);
+  GdkPaintable *programIcon = createResTexture(
+    pResourceFile_res_list_symbolic_svg,
+    resourceLength_res_list_symbolic_svg
+  );
+  GdkPaintable *spectrumIcon = createResTexture(
+    pResourceFile_res_charge_symbolic_svg,
+    resourceLength_res_charge_symbolic_svg
+  );
+  pNavpane = std::make_unique<Navpane>(ui, models, programIcon, spectrumIcon);
+  pWorkspace = std::make_unique<Workspace>(
+    ui,
+    models,
+    *pNavpane,
+    programIcon,
+    spectrumIcon,
+    spectrometer
+  );
   pNavpane->setWorkspace(*pWorkspace);
 
   GActionMap *map = G_ACTION_MAP(app);
@@ -198,7 +215,7 @@ void Lifecycle::onDialogComplete(DialogIntent &intent)
   {
     if (intent.type == DialogIntent::PROGRAM)
     {
-      std::optional<std::string> programName = pNavpane->getSelectedProgramName();
+      std::optional<std::string> programName = pWorkspace->getActiveProgramName();
       if (!programName)
       {
         pMsgBox->pushMessage("Failed to save program: program is no longer selected");
@@ -213,13 +230,13 @@ void Lifecycle::onDialogComplete(DialogIntent &intent)
     }
     else
     {
-      Spectrum *spec = pNavpane->getSelectedSpectrum();
-      if (!spec)
+      std::optional<std::string> specName = pWorkspace->getActiveSpectrumName();
+      if (!specName)
       {
         pMsgBox->pushMessage("Failed to save spectrum: spectrum is no longer selected");
         return;
       }
-      spec->saveTo(intent.file);
+      models.getSpectrum(*specName).saveTo(intent.file);
     }
   }
   else

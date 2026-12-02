@@ -12,4 +12,5 @@ private:
   GtkBuilder *builder;
 };
 
+GdkPaintable *createResTexture(const char *src, unsigned int len);
 void buttonAddResImage(GtkButton *btn, const char *src, unsigned int len);

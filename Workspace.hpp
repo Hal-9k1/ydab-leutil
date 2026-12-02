@@ -1,30 +1,53 @@
 #pragma once
 #include <gtk/gtk.h>
+#include <optional>
 #include <string>
-
-#include "ModelRepository.hpp"
-#include "UILoader.hpp"
+#include <utility>
+#include <vector>
 #include "SpectrumViewer.hpp"
 #include "ProgramEditor.hpp"
-#include "Spectrometer.hpp"
 
 class Navpane;
+class Spectrometer;
+class ModelRepository;
+class UILoader;
+class Spectrum;
 
 class Workspace
 {
 public:
-  Workspace(const UILoader &ui, ModelRepository &models, Navpane &navpane, Spectrometer &hpp);
+  Workspace(
+    const UILoader &ui,
+    ModelRepository &models,
+    Navpane &navpane,
+    GdkPaintable *programIcon,
+    GdkPaintable *spectrumIcon,
+    Spectrometer &hpp
+  );
   void openSpectrum(const std::string &name);
   void openProgram(const std::string &name);
+  void closeSpectrum(const std::string &name);
+  void closeProgram(const std::string &name);
+  std::optional<std::string> getActiveProgramName() const;
+  std::optional<std::string> getActiveSpectrumName() const;
 
 private:
+  using Tab = std::pair<std::string, bool>;
   ModelRepository &models;
   Navpane &navpane;
+  GdkPaintable *programIcon;
+  GdkPaintable *spectrumIcon;
   SpectrumViewer viewer;
   ProgramEditor editor;
+  int activeTab;
   GtkStack *stack;
+  GtkBox *tabContainer;
   GtkWidget *viewerContainer;
   GtkWidget *editorContainer;
+  std::vector<Tab> tabs;
 
-  int findNavpaneNode(const char *path, const char *name, GtkTreeIter &iter);
+  void activateOrCreateTab(Tab tab);
+  void onTabClick(GtkWidget *src);
+  void onTabClose(GtkWidget *src);
+  void activateTab(int i);
 };
