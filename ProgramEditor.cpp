@@ -15,14 +15,16 @@ ProgramEditor::ProgramEditor(
   ModelRepository &models,
   Navpane &navpane,
   Spectrometer &spec
-) : models(models), navpane(navpane), spec(spec)
+) : models(models), navpane(navpane), spec(spec), pCurProgram(nullptr)
 {
   canvas = GTK_DRAWING_AREA(ui["editor-canvas"]);
+  filePathLabel = GTK_LABEL(ui["program-file-path"]);
   buttonAddResImage(
     GTK_BUTTON(ui["program-reset-module"]),
     pResourceFile_res_refresh_symbolic_svg,
     resourceLength_res_refresh_symbolic_svg
   );
+  updatePath();
 }
 
 // TODO literally this whole class
@@ -34,6 +36,16 @@ void ProgramEditor::open(Program &program)
 void ProgramEditor::openGhost(const std::string &name)
 {
   (void)name;
+}
+
+void ProgramEditor::updatePath()
+{
+  std::string path = "[not saved]";
+  if (pCurProgram && pCurProgram->getFilePath())
+  {
+    path = *pCurProgram->getFilePath();
+  }
+  setAbridgedLabel(filePathLabel, path);
 }
 
 void ProgramEditor::run()

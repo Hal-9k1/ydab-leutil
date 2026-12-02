@@ -9,10 +9,10 @@
             <property name="name">Programs (*.ypf) and Spectra (*.csv)</property>
             <mime-types>
               <mime-type>text/csv</mime-type>
-              <mime-type>application/octet-stream</mime-type>
             </mime-types>
             <patterns>
               <pattern>*.ypf</pattern>
+              <pattern>*.csv</pattern>
             </patterns>
           </object>
         </child>
@@ -26,9 +26,6 @@
         <child>
           <object class="GtkFileFilter">
             <property name="name">Programs (*.ypf)</property>
-            <mime-types>
-              <mime-type>application/octet-stream</mime-type>
-            </mime-types>
             <patterns>
               <pattern>*.ypf</pattern>
             </patterns>
@@ -47,6 +44,9 @@
             <mime-types>
               <mime-type>text/csv</mime-type>
             </mime-types>
+            <patterns>
+              <pattern>*.csv</pattern>
+            </patterns>
           </object>
         </child>
       </object>

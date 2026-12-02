@@ -100,6 +100,16 @@ void Workspace::closeAll()
   gtk_stack_set_visible_child(stack, emptyContainer);
 }
 
+void Workspace::updateSpectrumFilePath()
+{
+  viewer.updatePath();
+}
+
+void Workspace::updateProgramFilePath()
+{
+  editor.updatePath();
+}
+
 std::optional<std::string> Workspace::getActiveProgramName() const
 {
   if (activeTab == NONE_ACTIVE || !tabs[activeTab].second)

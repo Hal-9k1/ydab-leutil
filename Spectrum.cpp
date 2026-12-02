@@ -33,14 +33,19 @@ const std::optional<std::string> &Spectrum::getFilePath() const
   return filePath;
 }
 
-void Spectrum::saveTo(std::ostream &) const
+void Spectrum::saveTo(std::ostream &, const std::string &path)
 {
-
+  filePath = path;
 }
 
-void Spectrum::loadFromFileBody(std::istream &) const
+void Spectrum::loadFromFileBody(std::istream &, const std::string &path)
 {
+  filePath = path;
+}
 
+void Spectrum::clearPath()
+{
+  filePath.reset();
 }
 
 std::string createExperimentId()

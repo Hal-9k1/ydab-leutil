@@ -22,3 +22,5 @@ private:
   void onDismiss();
   void update();
 };
+
+#define MSGBOX_REPORT "?!\n\nThis should not have happened. Please report this error."

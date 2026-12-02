@@ -20,12 +20,14 @@ public:
   );
   void open(Program &program);
   void openGhost(const std::string &name);
+  void updatePath();
 
 private:
   ModelRepository &models;
   Navpane &navpane;
   Spectrometer &spec;
   GtkDrawingArea *canvas;
+  GtkLabel *filePathLabel;
   Program *pCurProgram;
   std::vector<Command *> selection;
   std::vector<Command> transientSelection;

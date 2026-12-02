@@ -20,15 +20,20 @@ const std::optional<std::string> &Program::getFilePath() const
   return filePath;
 }
 
-void Program::loadFromFileBody(std::istream &stream)
+void Program::loadFromFileBody(std::istream &stream, const std::string &path)
 {
   (void)stream;
-  // TODO
+  filePath = path;
 }
 
-void Program::saveTo(std::ostream &)
+void Program::saveTo(std::ostream &, const std::string &path)
 {
+  filePath = path;
+}
 
+void Program::clearPath()
+{
+  filePath.reset();
 }
 
 std::string readProgramFileHeader(std::istream &stream)

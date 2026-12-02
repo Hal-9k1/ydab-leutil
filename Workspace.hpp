@@ -29,6 +29,8 @@ public:
   void closeSpectrumIfOpen(const std::string &name);
   void closeProgramIfOpen(const std::string &name);
   void closeAll();
+  void updateSpectrumFilePath();
+  void updateProgramFilePath();
   std::optional<std::string> getActiveProgramName() const;
   std::optional<std::string> getActiveSpectrumName() const;
 

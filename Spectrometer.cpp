@@ -10,5 +10,5 @@ Spectrometer::Spectrometer(GtkWindow *parentWin)
 
 void Spectrometer::openConfigDialog()
 {
-  UILoader loader(
+  UILoader loader(pResourceFile_res_specConfigDialog_ui, resourceLength_res_specConfigDialog_ui);
 }

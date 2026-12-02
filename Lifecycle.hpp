@@ -3,18 +3,19 @@
 #include <memory>
 #include <fstream>
 #include "ModelRepository.hpp"
-#include "Spectrometer.hpp"
 
 class Lifecycle;
 class Workspace;
 class Navpane;
 class MessageBox;
+class Spectrometer;
 
 struct DialogIntent
 {
   Lifecycle *pLifecycle;
   bool isSave;
   std::fstream file;
+  std::string filePath;
   enum
   {
     ANY,
@@ -34,9 +35,9 @@ public:
 private:
   GtkApplication *app;
   ModelRepository models;
-  Spectrometer spectrometer;
   GtkWindow *win;
   std::unique_ptr<MessageBox> pMsgBox;
+  std::unique_ptr<Spectrometer> pSpectrometer;
   std::unique_ptr<Workspace> pWorkspace;
   std::unique_ptr<Navpane> pNavpane;
   GtkFileDialog *chooseObjectDialog;

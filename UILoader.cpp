@@ -1,5 +1,6 @@
 #include "UILoader.hpp"
 #include <stdexcept>
+#include <string>
 
 UILoader::UILoader(const char *src, unsigned int len)
 {
@@ -37,4 +38,18 @@ void buttonAddResImage(GtkButton *btn, const char *src, unsigned int len)
   g_object_unref(tex);
   gtk_button_set_child(btn, image);
   gtk_widget_add_css_class(GTK_WIDGET(btn), "image-button"); // replicate behavior of icon-name prop
+}
+
+void setAbridgedLabel(GtkLabel *label, std::string text)
+{
+  gtk_widget_set_tooltip_text(GTK_WIDGET(label), text.c_str());
+  if (text.size() < 24)
+  {
+    text += std::string(24 - text.size(), ' ');
+  }
+  else if (text.size() > 24)
+  {
+    text = text.substr(0, 10) + "..." + text.substr(text.size() - 11, 11);
+  }
+  gtk_label_set_label(label, text.c_str());
 }

@@ -125,7 +125,6 @@
                         </child>
                         <child>
                           <object id="spectrum-file-path" class="GtkLabel">
-                            <property name="label">[not saved]</property>
                             <property name="margin-start">4</property>
                             <property name="margin-end">4</property>
                           </object>
@@ -206,7 +205,6 @@
                         </child>
                         <child>
                           <object id="program-file-path" class="GtkLabel">
-                            <property name="label">[not saved]</property>
                             <property name="margin-start">4</property>
                             <property name="margin-end">4</property>
                           </object>

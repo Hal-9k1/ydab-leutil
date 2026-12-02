@@ -11,9 +11,10 @@
 #include "res/code-symbolic.svg.hpp"
 
 SpectrumViewer::SpectrumViewer(const UILoader &ui, ModelRepository &models, Navpane &navpane)
-  : models(models), navpane(navpane)
+  : models(models), navpane(navpane), pCurSpectrum(nullptr)
 {
   canvas = GTK_DRAWING_AREA(ui["spectrum-canvas"]);
+  filePathLabel = GTK_LABEL(ui["spectrum-file-path"]);
   buttonAddResImage(
     GTK_BUTTON(ui["spectrum-absorbance"]),
     pResourceFile_res_color_symbolic_svg,
@@ -52,12 +53,23 @@ SpectrumViewer::SpectrumViewer(const UILoader &ui, ModelRepository &models, Navp
     }),
     this
   );
+  updatePath();
 }
 
 void SpectrumViewer::open(Spectrum &spectrum)
 {
   pCurSpectrum = &spectrum;
   // TODO draw
+}
+
+void SpectrumViewer::updatePath()
+{
+  std::string path = "[not saved]";
+  if (pCurSpectrum && pCurSpectrum->getFilePath())
+  {
+    path = *pCurSpectrum->getFilePath();
+  }
+  setAbridgedLabel(filePathLabel, path);
 }
 
 void SpectrumViewer::zoomSpan(float min, float max)

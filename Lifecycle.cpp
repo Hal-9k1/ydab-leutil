@@ -5,6 +5,7 @@
 #include <fstream>
 #include <string>
 #include <optional>
+#include <filesystem>
 #include "MessageBox.hpp"
 #include "ModelRepository.hpp"
 #include "Navpane.hpp"
@@ -17,6 +18,11 @@
 #include "res/dialogs.ui.hpp"
 #include "res/charge-symbolic.svg.hpp"
 #include "res/list-symbolic.svg.hpp"
+
+#define CREATE_ENTRY(name, methodName, value) \
+  { name, callback<&Lifecycle::methodName>, nullptr, value, nullptr, {0}}
+#define DIALOG_INTENT(isSave, type) \
+  new DialogIntent { this, isSave, {}, {}, DialogIntent::type }
 
 template <void (Lifecycle::*M)()>
 static void callback(GSimpleAction *, GVariant *, gpointer userdata)
@@ -45,6 +51,7 @@ static void dialogCallback(GObject *src, GAsyncResult *res, gpointer userdata)
     if (path)
     {
       pObj->file.open(path, mode);
+      pObj->filePath = path;
       g_free(path);
       pObj->pLifecycle->onDialogComplete(*pObj);
     }
@@ -66,6 +73,7 @@ void Lifecycle::init()
   gtk_window_set_application(win, app);
   gtk_menu_button_set_menu_model(GTK_MENU_BUTTON(ui["menuBtn"]), G_MENU_MODEL(ui["menu"]));
   pMsgBox = std::make_unique<MessageBox>(win);
+  pSpectrometer = std::make_unique<Spectrometer>(win);
   GdkPaintable *programIcon = createResTexture(
     pResourceFile_res_list_symbolic_svg,
     resourceLength_res_list_symbolic_svg
@@ -81,27 +89,27 @@ void Lifecycle::init()
     *pNavpane,
     programIcon,
     spectrumIcon,
-    spectrometer
+    *pSpectrometer
   );
   pNavpane->setWorkspace(*pWorkspace);
 
   GActionMap *map = G_ACTION_MAP(app);
   static GActionEntry actions[]
   {
-    { "showNavPane", callback<&Lifecycle::onToggleNavpane>, nullptr, "true", nullptr, {0}},
-    { "newProgram", callback<&Lifecycle::onNewProgram>, nullptr, nullptr, nullptr, {0}},
-    { "open", callback<&Lifecycle::onOpenGeneric>, nullptr, nullptr, nullptr, {0}},
-    { "openProgram", callback<&Lifecycle::onOpenProgram>, nullptr, nullptr, nullptr, {0}},
-    { "openSpectrum", callback<&Lifecycle::onOpenSpectrum>, nullptr, nullptr, nullptr, {0}},
-    { "closeAll", callback<&Lifecycle::onCloseAll>, nullptr, nullptr, nullptr, {0}},
-    { "unloadAll", callback<&Lifecycle::onUnloadAll>, nullptr, nullptr, nullptr, {0}},
-    { "unloadActive", callback<&Lifecycle::onUnloadActive>, nullptr, nullptr, nullptr, {0}},
-    { "deleteActive", callback<&Lifecycle::onDeleteActive>, nullptr, nullptr, nullptr, {0}},
-    { "saveActive", callback<&Lifecycle::onSaveActive>, nullptr, nullptr, nullptr, {0}},
-    { "specConfig", callback<&Lifecycle::onSpecConfig>, nullptr, nullptr, nullptr, {0}},
-    { "absConfig", callback<&Lifecycle::onAbsConfig>, nullptr, nullptr, nullptr, {0}},
-    { "help", callback<&Lifecycle::onHelp>, nullptr, nullptr, nullptr, {0}},
-    { "about", callback<&Lifecycle::onAbout>, nullptr, nullptr, nullptr, {0}}
+    CREATE_ENTRY("showNavpane", onToggleNavpane, "true"),
+    CREATE_ENTRY("newProgram", onNewProgram, nullptr),
+    CREATE_ENTRY("open", onOpenGeneric, nullptr),
+    CREATE_ENTRY("openProgram", onOpenProgram, nullptr),
+    CREATE_ENTRY("openSpectrum", onOpenSpectrum, nullptr),
+    CREATE_ENTRY("closeAll", onCloseAll, nullptr),
+    CREATE_ENTRY("unloadAll", onUnloadAll, nullptr),
+    CREATE_ENTRY("unloadActive", onUnloadActive, nullptr),
+    CREATE_ENTRY("deleteActive", onDeleteActive, nullptr),
+    CREATE_ENTRY("saveActive", onSaveActive, nullptr),
+    CREATE_ENTRY("specConfig", onSpecConfig, nullptr),
+    CREATE_ENTRY("absConfig", onAbsConfig, nullptr),
+    CREATE_ENTRY("help", onHelp, nullptr),
+    CREATE_ENTRY("about", onAbout, nullptr)
   };
   g_action_map_add_action_entries(map, actions, G_N_ELEMENTS(actions), this);
   pNavpane->bindNotEmpty(G_OBJECT(g_action_map_lookup_action(map, "closeAll")), "enabled");
@@ -179,7 +187,7 @@ void Lifecycle::onOpenGeneric()
     win,
     nullptr,
     dialogCallback,
-    new DialogIntent { this, false, {}, DialogIntent::ANY }
+    DIALOG_INTENT(false, ANY)
   );
 }
 
@@ -190,7 +198,7 @@ void Lifecycle::onOpenProgram()
     win,
     nullptr,
     dialogCallback,
-    new DialogIntent { this, false, {}, DialogIntent::PROGRAM }
+    DIALOG_INTENT(false, PROGRAM)
   );
 }
 
@@ -201,7 +209,7 @@ void Lifecycle::onOpenSpectrum()
     win,
     nullptr,
     dialogCallback,
-    new DialogIntent { this, false, {}, DialogIntent::SPECTRUM }
+    DIALOG_INTENT(false, SPECTRUM)
   );
 }
 
@@ -218,25 +226,31 @@ void Lifecycle::onDialogComplete(DialogIntent &intent)
       std::optional<std::string> programName = pWorkspace->getActiveProgramName();
       if (!programName)
       {
-        pMsgBox->pushMessage("Failed to save program: program is no longer selected");
+        pMsgBox->pushMessage(
+          "Failed to save program: program is no longer selected" MSGBOX_REPORT
+        );
         return;
       }
       if (!models.programExists(*programName))
       {
-        pMsgBox->pushMessage("Failed to save program: program is not loaded");
+        pMsgBox->pushMessage("Failed to save program: program is not loaded" MSGBOX_REPORT);
         return;
       }
-      models.getProgram(*programName).saveTo(intent.file);
+      models.getProgram(*programName).saveTo(intent.file, intent.filePath);
+      pWorkspace->updateProgramFilePath();
     }
     else
     {
       std::optional<std::string> specName = pWorkspace->getActiveSpectrumName();
       if (!specName)
       {
-        pMsgBox->pushMessage("Failed to save spectrum: spectrum is no longer selected");
+        pMsgBox->pushMessage(
+          "Failed to save spectrum: spectrum is no longer selected" MSGBOX_REPORT
+        );
         return;
       }
-      models.getSpectrum(*specName).saveTo(intent.file);
+      models.getSpectrum(*specName).saveTo(intent.file, intent.filePath);
+      pWorkspace->updateSpectrumFilePath();
     }
   }
   else
@@ -267,9 +281,10 @@ void Lifecycle::onDialogComplete(DialogIntent &intent)
     if (intent.type == DialogIntent::PROGRAM)
     {
       Program &program = models.createProgram(programName);
-      program.loadFromFileBody(intent.file);
+      program.loadFromFileBody(intent.file, intent.filePath);
       pNavpane->addProgram(program.getName());
       pNavpane->selectProgram(program.getName());
+      pWorkspace->updateProgramFilePath();
     }
     else
     {
@@ -283,7 +298,9 @@ void Lifecycle::onDialogComplete(DialogIntent &intent)
         return;
       }
       Spectrum &spectrum = models.createSpectrum(name, experimentId, programName);
+      spectrum.loadFromFileBody(intent.file, intent.filePath);
       pNavpane->addSpectrum(spectrum);
+      pWorkspace->updateProgramFilePath();
     }
   }
 }
@@ -295,6 +312,7 @@ void Lifecycle::onCloseAll()
 
 void Lifecycle::onUnloadAll()
 {
+  pWorkspace->closeAll();
   models.clear();
   pNavpane->clear();
 }
@@ -321,30 +339,48 @@ void Lifecycle::onUnloadActive()
 
 void Lifecycle::onDeleteActive()
 {
+  bool isProgram = true;
   std::optional<std::string> name = pWorkspace->getActiveProgramName();
   std::optional<std::string> path;
   if (name)
   {
     if (!models.programExists(*name))
     {
+      pMsgBox->pushMessage("Failed to delete file: program is a ghost" MSGBOX_REPORT);
       return;
     }
     path = models.getProgram(*name).getFilePath();
   }
   else
   {
+    isProgram = false;
     name = pWorkspace->getActiveSpectrumName();
     if (!name)
     {
+      pMsgBox->pushMessage("Failed to delete file: nothing selected" MSGBOX_REPORT);
       return;
     }
     path = models.getSpectrum(*name).getFilePath();
   }
   if (!path)
   {
+    pMsgBox->pushMessage("Failed to delete file: object does not have path" MSGBOX_REPORT);
     return;
   }
-  // TODO deletePath(path);
+  if (!std::filesystem::remove(*path))
+  {
+    pMsgBox->pushMessage("Failed to delete file: path does not exist");
+  }
+  if (isProgram)
+  {
+    models.getProgram(*name).clearPath();
+    pWorkspace->updateProgramFilePath();
+  }
+  else
+  {
+    models.getSpectrum(*name).clearPath();
+    pWorkspace->updateSpectrumFilePath();
+  }
 }
 
 void Lifecycle::onSaveActive()
@@ -357,7 +393,7 @@ void Lifecycle::onSaveActive()
       win,
       nullptr,
       dialogCallback,
-      new DialogIntent { this, true, {}, DialogIntent::PROGRAM }
+      DIALOG_INTENT(true, PROGRAM)
     );
     return;
   }
@@ -369,7 +405,7 @@ void Lifecycle::onSaveActive()
       win,
       nullptr,
       dialogCallback,
-      new DialogIntent { this, true, {}, DialogIntent::SPECTRUM }
+      DIALOG_INTENT(true, SPECTRUM)
     );
   }
 }

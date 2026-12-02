@@ -12,8 +12,9 @@ public:
   const std::string &getExperimentId() const;
   const std::string &getProgramName() const;
   const std::optional<std::string> &getFilePath() const;
-  void saveTo(std::ostream &stream);
-  void loadFromFileBody(std::istream &stream);
+  void saveTo(std::ostream &stream, const std::string &path);
+  void loadFromFileBody(std::istream &stream, const std::string &path);
+  void clearPath();
 
 private:
   std::string name;

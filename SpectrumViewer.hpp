@@ -12,12 +12,14 @@ class SpectrumViewer
 public:
   SpectrumViewer(const UILoader &ui, ModelRepository &models, Navpane &navpane);
   void open(Spectrum &spectrum);
+  void updatePath();
 
 private:
   ModelRepository &models;
   Navpane &navpane;
   GtkDrawingArea *canvas;
   Spectrum *pCurSpectrum;
+  GtkLabel *filePathLabel;
 
   void zoomSpan(float min, float max);
   void zoomArea(float x0, float y0, float x1, float y1);
