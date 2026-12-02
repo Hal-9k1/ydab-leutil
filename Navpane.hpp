@@ -30,8 +30,6 @@ public:
   void deleteSpectrum(const Spectrum &spectrum);
   void toggle();
   void bindNotEmpty(GObject *dst, const char *dstProp) const;
-  void bindIsProgramSelected(GObject *dst, const char *dstProp) const;
-  void bindIsSpectrumSelected(GObject *dst, const char *dstProp) const;
   void clear();
 
 private:

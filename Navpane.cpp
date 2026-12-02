@@ -28,15 +28,6 @@ static int uintToNotBool(GBinding *, const GValue *from, GValue *to, gpointer)
   return (int)true;
 }
 
-static int treeRowToDepthMatch(GBinding *, const GValue *from, GValue *to, gpointer userdata)
-{
-  guint matchDepth = GPOINTER_TO_UINT(userdata);
-  GtkTreeListRow *row = GTK_TREE_LIST_ROW(g_value_get_object(from));
-  guint depth = row ? gtk_tree_list_row_get_depth(row) : 0;
-  g_value_set_boolean(to, depth == matchDepth);
-  return (int)true;
-}
-
 Navpane::Navpane(
   const UILoader &ui,
   ModelRepository &models,
@@ -263,36 +254,6 @@ void Navpane::bindNotEmpty(GObject *dst, const char *dstProp) const
     uintToBool,
     nullptr,
     nullptr,
-    nullptr
-  );
-}
-
-void Navpane::bindIsProgramSelected(GObject *dst, const char *dstProp) const
-{
-  g_object_bind_property_full(
-    selModel,
-    "selected-item",
-    dst,
-    dstProp,
-    (GBindingFlags)(G_BINDING_DEFAULT | G_BINDING_SYNC_CREATE),
-    treeRowToDepthMatch,
-    nullptr,
-    GUINT_TO_POINTER(DEPTH_PROGRAM),
-    nullptr
-  );
-}
-
-void Navpane::bindIsSpectrumSelected(GObject *dst, const char *dstProp) const
-{
-  g_object_bind_property_full(
-    selModel,
-    "selected-item",
-    dst,
-    dstProp,
-    (GBindingFlags)(G_BINDING_DEFAULT | G_BINDING_SYNC_CREATE),
-    treeRowToDepthMatch,
-    nullptr,
-    GUINT_TO_POINTER(DEPTH_SPECTRUM),
     nullptr
   );
 }
