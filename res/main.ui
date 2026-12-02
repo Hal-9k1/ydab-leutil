@@ -99,6 +99,14 @@
               <object id="workspace-stack" class="GtkStack">
                 <property name="vexpand">1</property>
                 <property name="hexpand">1</property>
+                <!-- empty placeholder -->
+                <child>
+                  <object id="empty-container" class="GtkLabel">
+                    <property name="label"><!--
+                      -->No program or spectrum selected. Open one from the navpane.<!--
+                    --></property>
+                  </object>
+                </child>
                 <!-- spectrum viewer -->
                 <child>
                   <object id="spectrum-viewer" class="GtkBox">

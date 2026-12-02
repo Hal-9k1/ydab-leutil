@@ -155,12 +155,12 @@ void Lifecycle::init()
     "bordon"
   ));
   pNavpane->selectSpectrum(spec);
-  pMsgBox->pushMessage("Hello");
-  pMsgBox->pushMessage("World");
-  pMsgBox->pushMessage("How");
-  pMsgBox->pushMessage("Are");
-  pMsgBox->pushMessage("You");
-  pMsgBox->pushMessage("Doing");
+  //pMsgBox->pushMessage("Hello");
+  //pMsgBox->pushMessage("World");
+  //pMsgBox->pushMessage("How");
+  //pMsgBox->pushMessage("Are");
+  //pMsgBox->pushMessage("You");
+  //pMsgBox->pushMessage("Doing");
 }
 
 void Lifecycle::onToggleNavpane()

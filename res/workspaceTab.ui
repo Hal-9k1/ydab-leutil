@@ -1,9 +1,11 @@
 <interface>
-  <object id="item" class="GtkButton">
+  <object id="tab" class="GtkButton">
     <property name="child">
       <object class="GtkBox">
         <child>
-          <object id="icon" class="GtkImage" />
+          <object id="icon" class="GtkImage">
+            <property name="margin-end">4</property>
+          </object>
         </child>
         <child>
           <object id="label" class="GtkLabel" />

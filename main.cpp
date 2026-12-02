@@ -14,4 +14,3 @@ int main(int argc, char *argv[]) {
   }), &lc);
   return g_application_run(G_APPLICATION(app), argc, argv);
 }
-

@@ -32,6 +32,7 @@ public:
   std::optional<std::string> getActiveSpectrumName() const;
 
 private:
+  // Tab.second: true program, false spectrum
   using Tab = std::pair<std::string, bool>;
   ModelRepository &models;
   Navpane &navpane;
@@ -44,10 +45,13 @@ private:
   GtkBox *tabContainer;
   GtkWidget *viewerContainer;
   GtkWidget *editorContainer;
+  GtkWidget *emptyContainer;
   std::vector<Tab> tabs;
 
   void activateOrCreateTab(Tab tab);
   void onTabClick(GtkWidget *src);
   void onTabClose(GtkWidget *src);
   void activateTab(int i);
+  int getTabIndexByWidget(GtkWidget *widget);
+  GtkWidget *getTabWidgetByIndex(int i);
 };
