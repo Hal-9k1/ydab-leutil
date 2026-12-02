@@ -52,7 +52,18 @@ bool ModelRepository::programExists(const std::string &name) const
   return programs.count(name);
 }
 
+void ModelRepository::removeSpectrum(const std::string &name)
+{
+  spectra.erase(name);
+}
+
+void ModelRepository::removeProgram(const std::string &name)
+{
+  programs.erase(name);
+}
+
 void ModelRepository::clear()
 {
-  // TODO
+  spectra.clear();
+  programs.clear();
 }

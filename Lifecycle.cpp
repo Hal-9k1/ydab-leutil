@@ -121,13 +121,9 @@ void Lifecycle::init()
   gtk_window_present(win);
 
   // TESTING
-  //pNavpane->addProgram(models.createProgram("foobar").getName());
-  //pNavpane->addProgram(models.createProgram("bazber").getName());
-  //pNavpane->addProgram(models.createProgram("bordon").getName());
-  //pNavpane->addProgram(models.createProgram("ganerp").getName());
-  pNavpane->addProgram("foobar");
+  pNavpane->addProgram(models.createProgram("foobar").getName());
   pNavpane->addProgram("bazber");
-  pNavpane->addProgram("bordon");
+  pNavpane->addProgram(models.createProgram("bordon").getName());
   pNavpane->addProgram("ganerp");
   pNavpane->addSpectrum(models.createSpectrum(
     "the first one",
@@ -303,20 +299,79 @@ void Lifecycle::onUnloadAll()
   pNavpane->clear();
 }
 
-// TODO: all those down there
 void Lifecycle::onUnloadActive()
 {
-
+  std::optional<std::string> name = pWorkspace->getActiveProgramName();
+  if (name)
+  {
+    pWorkspace->closeProgramIfOpen(*name);
+    pNavpane->deleteProgram(*name);
+    models.removeProgram(*name);
+    return;
+  }
+  name = pWorkspace->getActiveSpectrumName();
+  if (name)
+  {
+    pWorkspace->closeSpectrumIfOpen(*name);
+    pNavpane->deleteSpectrum(models.getSpectrum(*name));
+    models.removeSpectrum(*name);
+    return;
+  }
 }
 
 void Lifecycle::onDeleteActive()
 {
-
+  std::optional<std::string> name = pWorkspace->getActiveProgramName();
+  std::optional<std::string> path;
+  if (name)
+  {
+    if (!models.programExists(*name))
+    {
+      return;
+    }
+    path = models.getProgram(*name).getFilePath();
+  }
+  else
+  {
+    name = pWorkspace->getActiveSpectrumName();
+    if (!name)
+    {
+      return;
+    }
+    path = models.getSpectrum(*name).getFilePath();
+  }
+  if (!path)
+  {
+    return;
+  }
+  // TODO deletePath(path);
 }
 
 void Lifecycle::onSaveActive()
 {
-
+  std::optional<std::string> name = pWorkspace->getActiveProgramName();
+  if (name && models.programExists(*name))
+  {
+    gtk_file_dialog_save(
+      chooseProgramDialog,
+      win,
+      nullptr,
+      dialogCallback,
+      new DialogIntent { this, true, {}, DialogIntent::PROGRAM }
+    );
+    return;
+  }
+  name = pWorkspace->getActiveSpectrumName();
+  if (name)
+  {
+    gtk_file_dialog_save(
+      chooseSpectrumDialog,
+      win,
+      nullptr,
+      dialogCallback,
+      new DialogIntent { this, true, {}, DialogIntent::SPECTRUM }
+    );
+  }
 }
 
 void Lifecycle::onSpecConfig()

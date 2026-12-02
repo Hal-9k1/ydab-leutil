@@ -1,0 +1,12 @@
+<interface>
+  <object id="spec-config-dialog" class="GtkWindow">
+    <property name="title">LEUtil: configure spectrometer</property>
+    <property name="modal">true</property>
+    <property name="resizable">false</property>
+    <property name="destroy-with-parent">true</property>
+    <child>
+      <object class="GtkGrid">
+      </object>
+    </child>
+  </object>
+</interface>

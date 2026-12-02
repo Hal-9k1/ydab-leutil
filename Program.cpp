@@ -15,6 +15,11 @@ const std::string &Program::getName() const
   return name;
 }
 
+const std::optional<std::string> &Program::getFilePath() const
+{
+  return filePath;
+}
+
 void Program::loadFromFileBody(std::istream &stream)
 {
   (void)stream;

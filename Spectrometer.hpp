@@ -1,6 +1,13 @@
 #pragma once
+#include <gtk/gtk.h>
 
 class Spectrometer
 {
-  // TODO: read, configure
+public:
+  Spectrometer(GtkWindow *parentWin);
+  void openConfigDialog();
+
+private:
+  GtkWindow *parentWin;
+  GtkWindow *win;
 };

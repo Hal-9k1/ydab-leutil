@@ -235,6 +235,7 @@ void Navpane::deleteSpectrum(const Spectrum &spectrum)
   {
     throw std::runtime_error("Program name not found in key list");
   }
+  pWorkspace->closeProgramIfOpen(spectrum.getProgramName());
 }
 
 void Navpane::toggle()

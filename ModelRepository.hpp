@@ -17,6 +17,8 @@ public:
   Spectrum &getSpectrum(const std::string &name);
   Program &getProgram(const std::string &name);
   bool programExists(const std::string &name) const;
+  void removeSpectrum(const std::string &name);
+  void removeProgram(const std::string &name);
   void clear();
 
 private:

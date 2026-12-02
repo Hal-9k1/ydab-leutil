@@ -62,7 +62,7 @@ void Workspace::openProgram(const std::string &name)
   gtk_stack_set_visible_child(stack, editorContainer);
 }
 
-void Workspace::closeSpectrum(const std::string &name)
+void Workspace::closeSpectrumIfOpen(const std::string &name)
 {
   Tab tab(name, false);
   for (int i = 0; i < (int)tabs.size(); ++i)
@@ -75,7 +75,7 @@ void Workspace::closeSpectrum(const std::string &name)
   }
 }
 
-void Workspace::closeProgram(const std::string &name)
+void Workspace::closeProgramIfOpen(const std::string &name)
 {
   Tab tab(name, true);
   for (int i = 0; i < (int)tabs.size(); ++i)

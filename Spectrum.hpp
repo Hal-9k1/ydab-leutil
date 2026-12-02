@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <optional>
 #include <istream>
 #include <ostream>
 
@@ -10,12 +11,15 @@ public:
   const std::string &getName() const;
   const std::string &getExperimentId() const;
   const std::string &getProgramName() const;
-  void saveTo(std::ostream &stream) const;
+  const std::optional<std::string> &getFilePath() const;
+  void saveTo(std::ostream &stream);
+  void loadFromFileBody(std::istream &stream);
 
 private:
   std::string name;
   std::string experimentId;
   std::string programName;
+  std::optional<std::string> filePath;
 };
 
 std::string createExperimentId();
