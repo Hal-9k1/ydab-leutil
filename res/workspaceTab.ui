@@ -1,21 +1,28 @@
 <interface>
-  <object id="tab" class="GtkButton">
-    <property name="child">
-      <object class="GtkBox">
-        <child>
-          <object id="icon" class="GtkImage">
-            <property name="margin-end">4</property>
+  <object id="tab" class="GtkBox">
+    <style>
+      <class name="linked" />
+    </style>
+    <child>
+      <object id="active-area" class="GtkButton">
+        <property name="child">
+          <object class="GtkBox">
+            <child>
+              <object id="icon" class="GtkImage">
+                <property name="margin-end">4</property>
+              </object>
+            </child>
+            <child>
+              <object id="label" class="GtkLabel" />
+            </child>
           </object>
-        </child>
-        <child>
-          <object id="label" class="GtkLabel" />
-        </child>
-        <child>
-          <object id="close" class="GtkButton">
-            <property name="icon-name">window-close-symbolic</property>
-          </object>
-        </child>
+        </property>
       </object>
-    </property>
+    </child>
+    <child>
+      <object id="close" class="GtkButton">
+        <property name="icon-name">window-close-symbolic</property>
+      </object>
+    </child>
   </object>
 </interface>

@@ -95,11 +95,13 @@ void Workspace::activateOrCreateTab(Tab tab)
   gtk_label_set_label(GTK_LABEL(loader["label"]), tab.first.c_str());
   gtk_image_set_from_paintable(GTK_IMAGE(loader["icon"]), tab.second ? programIcon : spectrumIcon);
   g_signal_connect(
-    loader["tab"],
+    loader["active-area"],
     "clicked",
     G_CALLBACK(+[](GtkButton *src, gpointer userdata)
     {
-      static_cast<Workspace *>(userdata)->onTabClick(GTK_WIDGET(src));
+      static_cast<Workspace *>(userdata)->onTabClick(
+        gtk_widget_get_parent(GTK_WIDGET(src))
+      );
     }),
     this
   );
@@ -108,7 +110,9 @@ void Workspace::activateOrCreateTab(Tab tab)
     "clicked",
     G_CALLBACK(+[](GtkButton *src, gpointer userdata)
     {
-      static_cast<Workspace *>(userdata)->onTabClose(GTK_WIDGET(src));
+      static_cast<Workspace *>(userdata)->onTabClose(
+        gtk_widget_get_parent(GTK_WIDGET(src))
+      );
     }),
     this
   );
@@ -131,18 +135,56 @@ void Workspace::onTabClick(GtkWidget *src)
 
 void Workspace::onTabClose(GtkWidget *src)
 {
-  g_print("close");
-  gtk_box_remove(tabContainer, gtk_widget_get_parent(gtk_widget_get_parent(src)));
+  int i = getTabIndexByWidget(src);
+  int newActiveTab = activeTab;
+  if (i >= activeTab)
+  {
+    // Shift downwards to track (if strictly less) or just because (if equal)
+    --newActiveTab;
+  }
+  tabs.erase(tabs.begin() + i);
+  gtk_box_remove(tabContainer, src);
+  if (i == activeTab)
+  {
+    // if we just deleted the current tab, don't try to remove its class
+    activeTab = NONE_ACTIVE;
+  }
+  if (tabs.empty())
+  {
+    gtk_stack_set_visible_child(stack, emptyContainer);
+    return;
+  }
+  else if (newActiveTab == NONE_ACTIVE)
+  {
+    newActiveTab = 0;
+  }
+  activateTab(newActiveTab);
 }
 
 void Workspace::activateTab(int i)
 {
   if (activeTab != NONE_ACTIVE)
   {
-    gtk_widget_remove_css_class(GTK_WIDGET(getTabWidgetByIndex(activeTab)), "toggle");
+    gtk_widget_unset_state_flags(
+      gtk_widget_get_first_child(getTabWidgetByIndex(activeTab)),
+      GTK_STATE_FLAG_CHECKED
+    );
+    gtk_widget_unset_state_flags(
+      gtk_widget_get_last_child(getTabWidgetByIndex(activeTab)),
+      GTK_STATE_FLAG_CHECKED
+    );
   }
   activeTab = i;
-  gtk_widget_add_css_class(getTabWidgetByIndex(i), "toggle");
+  gtk_widget_set_state_flags(
+    gtk_widget_get_first_child(getTabWidgetByIndex(activeTab)),
+    GTK_STATE_FLAG_CHECKED,
+    true
+  );
+  gtk_widget_set_state_flags(
+    gtk_widget_get_last_child(getTabWidgetByIndex(activeTab)),
+    GTK_STATE_FLAG_CHECKED,
+    true
+  );
 }
 
 int Workspace::getTabIndexByWidget(GtkWidget *widget)
