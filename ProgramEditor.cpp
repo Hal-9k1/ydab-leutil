@@ -7,15 +7,15 @@
 #include "Navpane.hpp"
 #include "UILoader.hpp"
 #include "Program.hpp"
-#include "Spectrometer.hpp"
+#include "Module.hpp"
 #include "res/refresh-symbolic.svg.hpp"
 
 ProgramEditor::ProgramEditor(
   const UILoader &ui,
   ModelRepository &models,
   Navpane &navpane,
-  Spectrometer &spec
-) : models(models), navpane(navpane), spec(spec), pCurProgram(nullptr)
+  Module &mod
+) : models(models), navpane(navpane), mod(mod), pCurProgram(nullptr)
 {
   canvas = GTK_DRAWING_AREA(ui["editor-canvas"]);
   filePathLabel = GTK_LABEL(ui["program-file-path"]);

@@ -7,7 +7,7 @@ class ModelRepository;
 class Navpane;
 class UILoader;
 class Program;
-class Spectrometer;
+class Module;
 
 class ProgramEditor
 {
@@ -16,7 +16,7 @@ public:
     const UILoader &ui,
     ModelRepository &models,
     Navpane &navpane,
-    Spectrometer &spec
+    Module &mod
   );
   void open(Program &program);
   void openGhost(const std::string &name);
@@ -25,7 +25,7 @@ public:
 private:
   ModelRepository &models;
   Navpane &navpane;
-  Spectrometer &spec;
+  Module &mod;
   GtkDrawingArea *canvas;
   GtkLabel *filePathLabel;
   Program *pCurProgram;

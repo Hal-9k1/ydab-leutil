@@ -8,7 +8,7 @@ class Lifecycle;
 class Workspace;
 class Navpane;
 class MessageBox;
-class Spectrometer;
+class Module;
 
 struct DialogIntent
 {
@@ -37,7 +37,7 @@ private:
   ModelRepository models;
   GtkWindow *win;
   std::unique_ptr<MessageBox> pMsgBox;
-  std::unique_ptr<Spectrometer> pSpectrometer;
+  std::unique_ptr<Module> pModule;
   std::unique_ptr<Workspace> pWorkspace;
   std::unique_ptr<Navpane> pNavpane;
   GtkFileDialog *chooseObjectDialog;

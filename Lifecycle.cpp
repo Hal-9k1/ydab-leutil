@@ -9,7 +9,7 @@
 #include "MessageBox.hpp"
 #include "ModelRepository.hpp"
 #include "Navpane.hpp"
-#include "Spectrometer.hpp"
+#include "Module.hpp"
 #include "Workspace.hpp"
 #include "UILoader.hpp"
 #include "Program.hpp"
@@ -73,7 +73,7 @@ void Lifecycle::init()
   gtk_window_set_application(win, app);
   gtk_menu_button_set_menu_model(GTK_MENU_BUTTON(ui["menuBtn"]), G_MENU_MODEL(ui["menu"]));
   pMsgBox = std::make_unique<MessageBox>(win);
-  pSpectrometer = std::make_unique<Spectrometer>(win);
+  pModule = std::make_unique<Module>(win);
   GdkPaintable *programIcon = createResTexture(
     pResourceFile_res_list_symbolic_svg,
     resourceLength_res_list_symbolic_svg
@@ -89,7 +89,7 @@ void Lifecycle::init()
     *pNavpane,
     programIcon,
     spectrumIcon,
-    *pSpectrometer
+    *pModule
   );
   pNavpane->setWorkspace(*pWorkspace);
 

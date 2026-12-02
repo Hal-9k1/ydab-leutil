@@ -8,7 +8,7 @@
 #include "ProgramEditor.hpp"
 
 class Navpane;
-class Spectrometer;
+class Module;
 class ModelRepository;
 class UILoader;
 class Spectrum;
@@ -22,7 +22,7 @@ public:
     Navpane &navpane,
     GdkPaintable *programIcon,
     GdkPaintable *spectrumIcon,
-    Spectrometer &hpp
+    Module &mod
   );
   void openSpectrum(const std::string &name);
   void openProgram(const std::string &name);

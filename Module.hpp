@@ -1,10 +1,10 @@
 #pragma once
 #include <gtk/gtk.h>
 
-class Spectrometer
+class Module
 {
 public:
-  Spectrometer(GtkWindow *parentWin);
+  Module(GtkWindow *parentWin);
   void openConfigDialog();
 
 private:

@@ -13,7 +13,7 @@
 #include "Spectrum.hpp"
 #include "SpectrumViewer.hpp"
 #include "ProgramEditor.hpp"
-#include "Spectrometer.hpp"
+#include "Module.hpp"
 #include "res/workspaceTab.ui.hpp"
 
 #define NONE_ACTIVE -1
@@ -24,13 +24,13 @@ Workspace::Workspace(
   Navpane &navpane,
   GdkPaintable *programIcon,
   GdkPaintable *spectrumIcon,
-  Spectrometer &spec
+  Module &mod
 ) : models(models),
     navpane(navpane),
     programIcon(programIcon),
     spectrumIcon(spectrumIcon),
     viewer(ui, models, navpane),
-    editor(ui, models, navpane, spec),
+    editor(ui, models, navpane, mod),
     activeTab(NONE_ACTIVE)
 {
   stack = GTK_STACK(ui["workspace-stack"]);
