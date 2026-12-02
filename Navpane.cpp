@@ -44,20 +44,7 @@ Navpane::Navpane(
     resourceLength_res_applications_science_symbolic_svg
   );
   revealer = GTK_REVEALER(ui["navpane-revealer"]);
-  GtkListView *navtree = GTK_LIST_VIEW(ui["navpane"]);
-  navtreeModel.first = gtk_string_list_new(nullptr);
-  treeListModel = gtk_tree_list_model_new(
-    G_LIST_MODEL(navtreeModel.first),
-    false,
-    false,
-    +[](gpointer item, gpointer userdata)
-    {
-      return static_cast<Navpane *>(userdata)->onTreeListExploreChildren(item);
-    },
-    this,
-    nullptr
-  );
-  selModel = gtk_single_selection_new(G_LIST_MODEL(treeListModel));
+  navtree = GTK_LIST_VIEW(ui["navpane"]);
   g_signal_connect(
     navtree,
     "activate",
@@ -100,7 +87,7 @@ Navpane::Navpane(
     pResourceFile_res_text2_symbolic_svg,
     resourceLength_res_text2_symbolic_svg
   );
-  gtk_list_view_set_model(navtree, GTK_SELECTION_MODEL(selModel));
+  initializeTreeModel();
   gtk_list_view_set_factory(navtree, itemFactory);
   bindNotEmpty(G_OBJECT(ui["navpane-rename"]), "sensitive");
 }
@@ -261,7 +248,10 @@ void Navpane::bindNotEmpty(GObject *dst, const char *dstProp) const
 
 void Navpane::clear()
 {
-  // TODO
+  // shockingly, in the entire tree model setup only list_view_set_model does
+  // not seize ownership from us, so we're only responsible for freeing this:
+  g_object_unref(selModel);
+  initializeTreeModel();
 }
 
 GListModel *Navpane::onTreeListExploreChildren(gpointer item)
@@ -389,4 +379,22 @@ void Navpane::bindPendingItems()
     onListItemBind(deferredBindItems.front());
     g_object_unref(deferredBindItems.front());
   }
+}
+
+void Navpane::initializeTreeModel()
+{
+  navtreeModel.first = gtk_string_list_new(nullptr);
+  treeListModel = gtk_tree_list_model_new(
+    G_LIST_MODEL(navtreeModel.first),
+    false,
+    false,
+    +[](gpointer item, gpointer userdata)
+    {
+      return static_cast<Navpane *>(userdata)->onTreeListExploreChildren(item);
+    },
+    this,
+    nullptr
+  );
+  selModel = gtk_single_selection_new(G_LIST_MODEL(treeListModel));
+  gtk_list_view_set_model(navtree, GTK_SELECTION_MODEL(selModel));
 }

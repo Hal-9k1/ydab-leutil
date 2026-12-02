@@ -44,6 +44,7 @@ private:
   GdkPaintable *experimentIcon;
   Workspace *pWorkspace;
   GtkRevealer *revealer;
+  GtkListView *navtree;
   GtkSingleSelection *selModel;
   GtkTreeListModel *treeListModel;
   Tree<Tree<GtkStringList *>> navtreeModel;
@@ -58,4 +59,5 @@ private:
   void appendItemChildren(GtkStringList *list, GtkStringList *children);
   bool eraseStringListItem(GtkStringList *list, const std::string &str);
   void bindPendingItems();
+  void initializeTreeModel();
 };
