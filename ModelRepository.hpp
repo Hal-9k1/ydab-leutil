@@ -17,6 +17,7 @@ public:
   Spectrum &getSpectrum(const std::string &name);
   Program &getProgram(const std::string &name);
   bool programExists(const std::string &name) const;
+  void clear();
 
 private:
   std::unordered_map<std::string, Spectrum> spectra;

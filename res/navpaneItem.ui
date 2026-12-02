@@ -2,8 +2,13 @@
 <interface>
   <object id="item" class="GtkTreeExpander">
     <property name="child">
-      <object class="GtkLabel">
-        <property name="label">HEllooooooooooo</property>
+      <object class="GtkBox">
+        <child>
+          <object id="icon" class="GtkImage" />
+        </child>
+        <child>
+          <object id="label" class="GtkLabel" />
+        </child>
       </object>
     </property>
   </object>

@@ -3,6 +3,8 @@
 #include <chrono>
 #include <ctime>
 #include <string>
+#include <istream>
+#include <ostream>
 
 Spectrum::Spectrum(
   const std::string &name,
@@ -26,6 +28,11 @@ const std::string &Spectrum::getProgramName() const
   return programName;
 }
 
+void Spectrum::saveTo(std::ostream &) const
+{
+
+}
+
 std::string createExperimentId()
 {
   std::time_t tt = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
@@ -33,4 +40,17 @@ std::string createExperimentId()
   char out[25];
   std::strftime(out, 25, "%c", &tp);
   return out;
+}
+
+bool getSpectrumDetails(
+  std::istream &stream,
+  std::string &outProgramName,
+  std::string &outExperimentId,
+  std::string &outName
+) {
+  (void)stream;
+  (void)outProgramName;
+  (void)outExperimentId;
+  (void)outName;
+  return false; // TODO
 }

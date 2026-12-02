@@ -4,11 +4,13 @@
 #include <unordered_map>
 #include <utility>
 #include <queue>
-#include "ModelRepository.hpp"
-#include "UILoader.hpp"
-#include "Spectrum.hpp"
+#include <optional>
 
+class ModelRepository;
+class UILoader;
 class Workspace;
+class Program;
+class Spectrum;
 
 class Navpane
 {
@@ -22,9 +24,12 @@ public:
   void addSpectrum(const Spectrum &spectrum);
   void deleteSpectrum(const Spectrum &spectrum);
   void toggle();
-  void bindNotEmpty(GObject *dst, const char *dstProp);
-  void bindIsProgramSelected(GObject *dst, const char *dstProp);
-  void bindIsSpectrumSelected(GObject *dst, const char *dstProp);
+  void bindNotEmpty(GObject *dst, const char *dstProp) const;
+  void bindIsProgramSelected(GObject *dst, const char *dstProp) const;
+  std::optional<std::string> getSelectedProgramName() const;
+  void bindIsSpectrumSelected(GObject *dst, const char *dstProp) const;
+  Spectrum *getSelectedSpectrum() const;
+  void clear();
 
 private:
   template<typename T>

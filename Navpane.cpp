@@ -3,6 +3,7 @@
 #include <gtk/gtk.h>
 #include <string>
 #include <cstring>
+#include <optional>
 #include <stdexcept>
 #include "ModelRepository.hpp"
 #include "Workspace.hpp"
@@ -238,7 +239,7 @@ void Navpane::toggle()
   gtk_revealer_set_reveal_child(revealer, visible);
 }
 
-void Navpane::bindNotEmpty(GObject *dst, const char *dstProp)
+void Navpane::bindNotEmpty(GObject *dst, const char *dstProp) const
 {
   g_object_bind_property_full(
     treeListModel,
@@ -253,7 +254,7 @@ void Navpane::bindNotEmpty(GObject *dst, const char *dstProp)
   );
 }
 
-void Navpane::bindIsProgramSelected(GObject *dst, const char *dstProp)
+void Navpane::bindIsProgramSelected(GObject *dst, const char *dstProp) const
 {
   g_object_bind_property_full(
     selModel,
@@ -268,7 +269,29 @@ void Navpane::bindIsProgramSelected(GObject *dst, const char *dstProp)
   );
 }
 
-void Navpane::bindIsSpectrumSelected(GObject *dst, const char *dstProp)
+std::optional<std::string> Navpane::getSelectedProgramName() const
+{
+  GtkTreeListRow *row = gtk_tree_list_model_get_row(
+    treeListModel,
+    gtk_single_selection_get_selected(selModel)
+  );
+  if (!row)
+  {
+    return std::nullopt;
+  }
+  if (gtk_tree_list_row_get_depth(row) != DEPTH_PROGRAM)
+  {
+    g_object_unref(row);
+    return std::nullopt;
+  }
+  GtkStringObject *strObj = GTK_STRING_OBJECT(gtk_tree_list_row_get_item(row));
+  std::string ret = gtk_string_object_get_string(strObj);
+  g_object_unref(strObj);
+  g_object_unref(row);
+  return ret;
+}
+
+void Navpane::bindIsSpectrumSelected(GObject *dst, const char *dstProp) const
 {
   g_object_bind_property_full(
     selModel,
@@ -281,6 +304,33 @@ void Navpane::bindIsSpectrumSelected(GObject *dst, const char *dstProp)
     GUINT_TO_POINTER(DEPTH_SPECTRUM),
     nullptr
   );
+}
+
+Spectrum *Navpane::getSelectedSpectrum() const
+{
+  GtkTreeListRow *row = gtk_tree_list_model_get_row(
+    treeListModel,
+    gtk_single_selection_get_selected(selModel)
+  );
+  if (!row)
+  {
+    return nullptr;
+  }
+  if (gtk_tree_list_row_get_depth(row) != DEPTH_SPECTRUM)
+  {
+    g_object_unref(row);
+    return nullptr;
+  }
+  GtkStringObject *strObj = GTK_STRING_OBJECT(gtk_tree_list_row_get_item(row));
+  Spectrum *ret = &models.getSpectrum(gtk_string_object_get_string(strObj));
+  g_object_unref(strObj);
+  g_object_unref(row);
+  return ret;
+}
+
+void Navpane::clear()
+{
+  // TODO
 }
 
 GListModel *Navpane::onTreeListExploreChildren(gpointer item)
@@ -309,7 +359,9 @@ void Navpane::onListItemBind(GtkListItem *li)
     return;
   }
   GtkTreeExpander *expander = GTK_TREE_EXPANDER(gtk_list_item_get_child(li));
-  GtkLabel *label = GTK_LABEL(gtk_tree_expander_get_child(expander));
+  GtkWidget *box = GTK_WIDGET(gtk_tree_expander_get_child(expander));
+  //GtkImage *icon = GTK_IMAGE(gtk_widget_get_first_child(box));
+  GtkLabel *label = GTK_LABEL(gtk_widget_get_last_child(box));
   GtkTreeListRow *row = GTK_TREE_LIST_ROW(gtk_list_item_get_item(li));
   gtk_tree_expander_set_list_row(expander, row);
   GtkStringObject *labelObj = GTK_STRING_OBJECT(gtk_tree_list_row_get_item(row));

@@ -4,14 +4,17 @@
 #include <memory>
 #include <fstream>
 #include <string>
-#include "UILoader.hpp"
-#include "Navpane.hpp"
-#include "Workspace.hpp"
+#include <optional>
+#include "MessageBox.hpp"
 #include "ModelRepository.hpp"
+#include "Navpane.hpp"
 #include "Spectrometer.hpp"
+#include "Workspace.hpp"
+#include "UILoader.hpp"
+#include "Program.hpp"
+#include "Spectrum.hpp"
 #include "res/main.ui.hpp"
 #include "res/dialogs.ui.hpp"
-#include "Program.hpp"
 
 template <void (Lifecycle::*M)()>
 static void callback(GSimpleAction *, GVariant *, gpointer userdata)
@@ -57,6 +60,7 @@ void Lifecycle::init()
   win = GTK_WINDOW(ui["window"]);
   gtk_window_set_application(win, app);
   gtk_menu_button_set_menu_model(GTK_MENU_BUTTON(ui["menuBtn"]), G_MENU_MODEL(ui["menu"]));
+  pMsgBox = std::make_unique<MessageBox>(win);
   pNavpane = std::make_unique<Navpane>(ui, models);
   pWorkspace = std::make_unique<Workspace>(ui, models, *pNavpane, spectrometer);
   pNavpane->setWorkspace(*pWorkspace);
@@ -131,6 +135,12 @@ void Lifecycle::init()
     "bordon"
   ));
   pNavpane->selectSpectrum(spec);
+  pMsgBox->pushMessage("Hello");
+  pMsgBox->pushMessage("World");
+  pMsgBox->pushMessage("How");
+  pMsgBox->pushMessage("Are");
+  pMsgBox->pushMessage("You");
+  pMsgBox->pushMessage("Doing");
 }
 
 void Lifecycle::onToggleNavpane()
@@ -140,7 +150,9 @@ void Lifecycle::onToggleNavpane()
 
 void Lifecycle::onNewProgram()
 {
-
+  const std::string &name = models.createProgram("New Program").getName();
+  pNavpane->addProgram(name);
+  pNavpane->selectProgram(name);
 }
 
 void Lifecycle::onOpenGeneric()
@@ -178,11 +190,39 @@ void Lifecycle::onOpenSpectrum()
 
 void Lifecycle::onDialogComplete(DialogIntent &intent)
 {
+  if (!intent.file.is_open())
+  {
+    return; // user canceled dialog
+  }
   if (intent.isSave)
   {
-    // TODO
+    if (intent.type == DialogIntent::PROGRAM)
+    {
+      std::optional<std::string> programName = pNavpane->getSelectedProgramName();
+      if (!programName)
+      {
+        pMsgBox->pushMessage("Failed to save program: program is no longer selected");
+        return;
+      }
+      if (!models.programExists(*programName))
+      {
+        pMsgBox->pushMessage("Failed to save program: program is not loaded");
+        return;
+      }
+      models.getProgram(*programName).saveTo(intent.file);
+    }
+    else
+    {
+      Spectrum *spec = pNavpane->getSelectedSpectrum();
+      if (!spec)
+      {
+        pMsgBox->pushMessage("Failed to save spectrum: spectrum is no longer selected");
+        return;
+      }
+      spec->saveTo(intent.file);
+    }
   }
-  else if (intent.file.is_open())
+  else
   {
     std::string programName;
     if (intent.type != DialogIntent::SPECTRUM)
@@ -197,7 +237,7 @@ void Lifecycle::onDialogComplete(DialogIntent &intent)
         }
         else
         {
-          // expected a program but failed to read header... TODO tell user
+          pMsgBox->pushMessage("Failed to parse program file: bad or missing YPF header");
           return;
         }
       }
@@ -216,17 +256,28 @@ void Lifecycle::onDialogComplete(DialogIntent &intent)
     }
     else
     {
-      //Spectrum &spectrum = models.createSpectrum();
-      //pNavpane->addSpectrum(spectrum);
+      std::string programName;
+      std::string experimentId;
+      std::string name;
+      bool success = getSpectrumDetails(intent.file, programName, experimentId, name);
+      if (!success)
+      {
+        pMsgBox->pushMessage("Failed to parse spectrum file");
+        return;
+      }
+      Spectrum &spectrum = models.createSpectrum(name, experimentId, programName);
+      pNavpane->addSpectrum(spectrum);
     }
   }
 }
-// TODO: all those down there
+
 void Lifecycle::onCloseAll()
 {
-
+  models.clear();
+  pNavpane->clear();
 }
 
+// TODO: all those down there
 void Lifecycle::onUnloadActive()
 {
 
@@ -254,7 +305,11 @@ void Lifecycle::onAbsConfig()
 
 void Lifecycle::onHelp()
 {
-
+  g_app_info_launch_default_for_uri(
+    "https://github.com/Hal-9k1/ydab-leutil/blob/main/README.txt",
+    nullptr,
+    nullptr
+  );
 }
 
 void Lifecycle::onAbout()

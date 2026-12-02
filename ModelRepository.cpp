@@ -51,3 +51,8 @@ bool ModelRepository::programExists(const std::string &name) const
 {
   return programs.count(name);
 }
+
+void ModelRepository::clear()
+{
+  // TODO
+}

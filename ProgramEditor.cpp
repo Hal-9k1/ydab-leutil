@@ -8,6 +8,7 @@
 #include "UILoader.hpp"
 #include "Program.hpp"
 #include "Spectrometer.hpp"
+#include "res/refresh-symbolic.svg.hpp"
 
 ProgramEditor::ProgramEditor(
   const UILoader &ui,
@@ -17,12 +18,17 @@ ProgramEditor::ProgramEditor(
 ) : models(models), navpane(navpane), spec(spec)
 {
   canvas = GTK_DRAWING_AREA(ui["editor-canvas"]);
+  buttonAddResImage(
+    GTK_BUTTON(ui["program-reset-module"]),
+    pResourceFile_res_refresh_symbolic_svg,
+    resourceLength_res_refresh_symbolic_svg
+  );
 }
 
+// TODO literally this whole class
 void ProgramEditor::open(Program &program)
 {
   pCurProgram = &program;
-  // TODO draw
 }
 
 void ProgramEditor::openGhost(const std::string &name)

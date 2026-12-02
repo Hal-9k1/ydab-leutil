@@ -2,10 +2,11 @@
 #include <gtk/gtk.h>
 #include <memory>
 #include <fstream>
+#include "MessageBox.hpp"
 #include "ModelRepository.hpp"
-#include "Workspace.hpp"
 #include "Navpane.hpp"
 #include "Spectrometer.hpp"
+#include "Workspace.hpp"
 
 class Lifecycle;
 
@@ -34,6 +35,7 @@ private:
   ModelRepository models;
   Spectrometer spectrometer;
   GtkWindow *win;
+  std::unique_ptr<MessageBox> pMsgBox;
   std::unique_ptr<Workspace> pWorkspace;
   std::unique_ptr<Navpane> pNavpane;
   GtkFileDialog *chooseObjectDialog;

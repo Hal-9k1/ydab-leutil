@@ -2,6 +2,7 @@
 
 #include <limits>
 #include <string>
+#include <istream>
 
 static std::string MAGIC("YDAB_PF\x01");
 
@@ -14,13 +15,18 @@ const std::string &Program::getName() const
   return name;
 }
 
-void Program::loadFromFileBody(std::fstream &stream)
+void Program::loadFromFileBody(std::istream &stream)
 {
   (void)stream;
   // TODO
 }
 
-std::string readProgramFileHeader(std::fstream &stream)
+void Program::saveTo(std::ostream &)
+{
+
+}
+
+std::string readProgramFileHeader(std::istream &stream)
 {
   auto max = std::numeric_limits<std::streamsize>::max();
   auto pos = stream.tellg();

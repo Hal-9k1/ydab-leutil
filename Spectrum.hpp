@@ -1,5 +1,7 @@
 #pragma once
 #include <string>
+#include <istream>
+#include <ostream>
 
 class Spectrum
 {
@@ -8,6 +10,7 @@ public:
   const std::string &getName() const;
   const std::string &getExperimentId() const;
   const std::string &getProgramName() const;
+  void saveTo(std::ostream &stream) const;
 
 private:
   std::string name;
@@ -16,3 +19,9 @@ private:
 };
 
 std::string createExperimentId();
+bool getSpectrumDetails(
+  std::istream &stream,
+  std::string &outProgramName,
+  std::string &outExperimentId,
+  std::string &outName
+);
