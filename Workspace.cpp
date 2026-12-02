@@ -64,12 +64,28 @@ void Workspace::openProgram(const std::string &name)
 
 void Workspace::closeSpectrum(const std::string &name)
 {
-  (void)name;
+  Tab tab(name, false);
+  for (int i = 0; i < (int)tabs.size(); ++i)
+  {
+    if (tabs[i] == tab)
+    {
+      onTabClose(getTabWidgetByIndex(i));
+      return;
+    }
+  }
 }
 
 void Workspace::closeProgram(const std::string &name)
 {
-  (void)name;
+  Tab tab(name, true);
+  for (int i = 0; i < (int)tabs.size(); ++i)
+  {
+    if (tabs[i] == tab)
+    {
+      onTabClose(getTabWidgetByIndex(i));
+      return;
+    }
+  }
 }
 
 void Workspace::closeAll()
