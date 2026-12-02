@@ -2,11 +2,10 @@
 #include <gtk/gtk.h>
 #include <string>
 
-#include "ModelRepository.hpp"
-#include "Navpane.hpp"
-#include "UILoader.hpp"
-#include "Program.hpp"
-#include "Spectrum.hpp"
+class ModelRepository;
+class Navpane;
+class UILoader;
+class Spectrum;
 
 class SpectrumViewer
 {

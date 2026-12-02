@@ -56,6 +56,9 @@ Lifecycle::Lifecycle(GtkApplication *app)
   : app(app)
 { }
 
+// Forcing default definition to happen here prevents incomplete type errors from unique_ptr
+Lifecycle::~Lifecycle() = default;
+
 void Lifecycle::init()
 {
   UILoader ui(pResourceFile_res_main_ui, resourceLength_res_main_ui);

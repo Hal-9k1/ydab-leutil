@@ -2,13 +2,13 @@
 #include <gtk/gtk.h>
 #include <memory>
 #include <fstream>
-#include "MessageBox.hpp"
 #include "ModelRepository.hpp"
-#include "Navpane.hpp"
 #include "Spectrometer.hpp"
-#include "Workspace.hpp"
 
 class Lifecycle;
+class Workspace;
+class Navpane;
+class MessageBox;
 
 struct DialogIntent
 {
@@ -27,6 +27,7 @@ class Lifecycle
 {
 public:
   Lifecycle(GtkApplication *app);
+  ~Lifecycle();
   void init();
   void onDialogComplete(DialogIntent &di);
 

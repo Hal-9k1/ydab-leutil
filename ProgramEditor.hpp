@@ -1,13 +1,13 @@
 #pragma once
 #include <gtk/gtk.h>
 #include <string>
-
-#include "ModelRepository.hpp"
-#include "Navpane.hpp"
-#include "UILoader.hpp"
-#include "Program.hpp"
 #include "Command.hpp"
-#include "Spectrometer.hpp"
+
+class ModelRepository;
+class Navpane;
+class UILoader;
+class Program;
+class Spectrometer;
 
 class ProgramEditor
 {
