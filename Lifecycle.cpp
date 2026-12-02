@@ -94,6 +94,7 @@ void Lifecycle::init()
     { "openProgram", callback<&Lifecycle::onOpenProgram>, nullptr, nullptr, nullptr, {0}},
     { "openSpectrum", callback<&Lifecycle::onOpenSpectrum>, nullptr, nullptr, nullptr, {0}},
     { "closeAll", callback<&Lifecycle::onCloseAll>, nullptr, nullptr, nullptr, {0}},
+    { "unloadAll", callback<&Lifecycle::onUnloadAll>, nullptr, nullptr, nullptr, {0}},
     { "unloadActive", callback<&Lifecycle::onUnloadActive>, nullptr, nullptr, nullptr, {0}},
     { "deleteActive", callback<&Lifecycle::onDeleteActive>, nullptr, nullptr, nullptr, {0}},
     { "saveActive", callback<&Lifecycle::onSaveActive>, nullptr, nullptr, nullptr, {0}},
@@ -292,6 +293,11 @@ void Lifecycle::onDialogComplete(DialogIntent &intent)
 }
 
 void Lifecycle::onCloseAll()
+{
+  pWorkspace->closeAll();
+}
+
+void Lifecycle::onUnloadAll()
 {
   models.clear();
   pNavpane->clear();

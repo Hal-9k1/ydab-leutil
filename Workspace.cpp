@@ -62,6 +62,28 @@ void Workspace::openProgram(const std::string &name)
   gtk_stack_set_visible_child(stack, editorContainer);
 }
 
+void Workspace::closeSpectrum(const std::string &name)
+{
+  (void)name;
+}
+
+void Workspace::closeProgram(const std::string &name)
+{
+  (void)name;
+}
+
+void Workspace::closeAll()
+{
+  tabs.clear();
+  activeTab = -1;
+  GtkWidget *tab;
+  while ((tab = gtk_widget_get_first_child(GTK_WIDGET(tabContainer))))
+  {
+    gtk_box_remove(tabContainer, tab);
+  }
+  gtk_stack_set_visible_child(stack, emptyContainer);
+}
+
 std::optional<std::string> Workspace::getActiveProgramName() const
 {
   if (activeTab == NONE_ACTIVE || !tabs[activeTab].second)
@@ -136,28 +158,30 @@ void Workspace::onTabClick(GtkWidget *src)
 void Workspace::onTabClose(GtkWidget *src)
 {
   int i = getTabIndexByWidget(src);
+  int oldActiveTab = activeTab;
   int newActiveTab = activeTab;
-  if (i >= activeTab)
+  if (i < activeTab)
   {
-    // Shift downwards to track (if strictly less) or just because (if equal)
+    --oldActiveTab;
     --newActiveTab;
+  }
+  else if (i == activeTab)
+  {
+    oldActiveTab = NONE_ACTIVE;
+    --newActiveTab;
+    if (newActiveTab == NONE_ACTIVE && tabs.size() > 1)
+    {
+      newActiveTab = 0;
+    }
   }
   tabs.erase(tabs.begin() + i);
   gtk_box_remove(tabContainer, src);
-  if (i == activeTab)
-  {
-    // if we just deleted the current tab, don't try to remove its class
-    activeTab = NONE_ACTIVE;
-  }
   if (tabs.empty())
   {
     gtk_stack_set_visible_child(stack, emptyContainer);
     return;
   }
-  else if (newActiveTab == NONE_ACTIVE)
-  {
-    newActiveTab = 0;
-  }
+  activeTab = oldActiveTab;
   activateTab(newActiveTab);
 }
 

@@ -294,7 +294,11 @@
         <attribute name="action">app.open</attribute>
       </item>
       <item>
-        <attribute name="label">Unload all</attribute>
+        <attribute name="label">Unload all objects</attribute>
+        <attribute name="action">app.closeAll</attribute>
+      </item>
+      <item>
+        <attribute name="label">Close all tabs</attribute>
         <attribute name="action">app.closeAll</attribute>
       </item>
     </section>

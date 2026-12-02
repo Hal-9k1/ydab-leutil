@@ -49,6 +49,7 @@ private:
   void onOpenProgram();
   void onOpenSpectrum();
   void onCloseAll();
+  void onUnloadAll();
   void onUnloadActive();
   void onDeleteActive();
   void onSaveActive();
