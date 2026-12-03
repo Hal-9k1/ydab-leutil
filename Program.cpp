@@ -1,6 +1,5 @@
 #include "Program.hpp"
 
-#include <limits>
 #include <string>
 #include <istream>
 
@@ -38,7 +37,6 @@ void Program::clearPath()
 
 std::string readProgramFileHeader(std::istream &stream)
 {
-  auto max = std::numeric_limits<std::streamsize>::max();
   auto pos = stream.tellg();
   std::string magic(MAGIC.size(), '\0');
   stream.read(magic.data(), MAGIC.size());
@@ -48,7 +46,7 @@ std::string readProgramFileHeader(std::istream &stream)
     return "";
   }
   pos = stream.tellg();
-  stream.ignore(max, '\x00');
+  stream.ignore(-1, '\x00');
   auto len = stream.tellg() - pos - 1;
   stream.seekg(pos);
   std::string name(len, '\x00');

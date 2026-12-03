@@ -291,14 +291,15 @@ void Lifecycle::onDialogComplete(DialogIntent &intent)
       std::string programName;
       std::string experimentId;
       std::string name;
-      bool success = getSpectrumDetails(intent.file, programName, experimentId, name);
+      SpectrumCsvType type;
+      bool success = getSpectrumDetails(intent.file, programName, experimentId, name, type);
       if (!success)
       {
         pMsgBox->pushMessage("Failed to parse spectrum file");
         return;
       }
       Spectrum &spectrum = models.createSpectrum(name, experimentId, programName);
-      spectrum.loadFromFileBody(intent.file, intent.filePath);
+      spectrum.loadFromFileBody(intent.file, intent.filePath, type);
       pNavpane->addSpectrum(spectrum);
       pWorkspace->updateProgramFilePath();
     }
