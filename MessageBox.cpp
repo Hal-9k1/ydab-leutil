@@ -3,7 +3,7 @@
 #include <gtk/gtk.h>
 #include <string>
 #include "UILoader.hpp"
-#include "res/msgbox.ui.xmlmin.hpp"
+#include "res/msgbox.ui.min.hpp"
 
 MessageBox::MessageBox(GtkWindow *parentWin)
   : parentWin(parentWin), box(nullptr)
@@ -11,7 +11,7 @@ MessageBox::MessageBox(GtkWindow *parentWin)
 
 void MessageBox::open()
 {
-  UILoader loader(pResourceFile_res_msgbox_ui_xmlmin, resourceLength_res_msgbox_ui_xmlmin);
+  UILoader loader(pResourceFile_res_msgbox_ui_min, resourceLength_res_msgbox_ui_min);
   box = GTK_WINDOW(loader["msgbox"]);
   gtk_window_set_transient_for(box, parentWin);
   label = GTK_LABEL(loader["msg"]);

@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <interface>
   <object id="window" class="GtkWindow">
     <property name="title">Yonder Astrobio LEUtil</property>
@@ -116,6 +115,9 @@
                     <child>
                       <!-- spectrum toolbar -->
                       <object class="GtkBox">
+                        <style>
+                          <class name="yd-toolbar" />
+                        </style>
                         <child>
                           <object class="GtkButton">
                             <property name="icon-name">document-open-symbolic</property>
@@ -158,9 +160,6 @@
                         </child>
                         <child>
                           <object class="GtkBox">
-                            <style>
-                              <class name="linked" />
-                            </style>
                             <child>
                               <object id="spectrum-pan" class="GtkToggleButton">
                                 <property name="tooltip-text">Pan</property>

@@ -86,9 +86,14 @@ resh_template := $\
 	\#endif
 res/%.hpp: res/%.o
 	printf '$(subst FILE,$(shell echo $(<:.o=) | tr ./- _),$(resh_template))' > $@
-# Rudimentary XML minifier:
-res/%.xmlmin: res/%
-	sed -e 's/^ *//' $< | tr '\n' ' ' | sed 's/<!--[^-]*-->//g' > $@
+# Rudimentary XML minifier (broken for comments containing gt):
+res/%.ui.min: res/%.ui
+	sed -e 's/^ *//' $< | tr '\n' ' ' | sed 's/<!--[^>]*-->//g' > $@
+res/%.svg.min: res/%.svg
+	sed -e 's/^ *//' $< | tr '\n' ' ' | sed 's/<!--[^>]*-->//g' > $@
+# Rudimentary CSS minifier (no comment stripping):
+res/%.css.min: res/%.css
+	sed -e 's/^ *//;s/ {/{/;s/: /:/' $< | tr -d '\n' > $@
 
 # Build resource objects as needed by resh rule
 # --leading-underscore is seemingly ignored, so also check if we need to append one

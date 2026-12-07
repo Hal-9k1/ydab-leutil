@@ -2,7 +2,7 @@
 
 #include <gtk/gtk.h>
 #include "UILoader.hpp"
-#include "res/specConfigDialog.ui.xmlmin.hpp"
+#include "res/specConfigDialog.ui.min.hpp"
 
 Module::Module(GtkWindow *parentWin)
   : parentWin(parentWin)
@@ -11,8 +11,8 @@ Module::Module(GtkWindow *parentWin)
 void Module::openConfigDialog() const
 {
   UILoader loader(
-    pResourceFile_res_specConfigDialog_ui_xmlmin,
-    resourceLength_res_specConfigDialog_ui_xmlmin
+    pResourceFile_res_specConfigDialog_ui_min,
+    resourceLength_res_specConfigDialog_ui_min
   );
   GtkWindow *dialog = GTK_WINDOW(loader["msgbox"]);
   gtk_window_set_transient_for(dialog, parentWin);

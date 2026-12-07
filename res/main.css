@@ -1,0 +1,36 @@
+button {
+  border-radius: 0;
+  border: none;
+}
+
+.yd-workspace-tab {
+  border-bottom: 2px solid transparent;
+}
+.yd-workspace-tab-active {
+  border-bottom: 2px solid #83f;
+}
+.yd-workspace-tab button {
+  background-image: none;
+}
+.yd-workspace-tab:hover {
+  background-color: #dedede;
+}
+.yd-workspace-tab button:last-child {
+  margin: 5px;
+  padding: 0;
+  border-radius: 100%;
+}
+.yd-workspace-tab button:last-child:hover {
+  background-color: #d0d0d0;
+}
+
+.yd-toolbar box {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+.yd-toolbar box :first-child {
+  border-radius: 6px 0 0 6px;
+}
+.yd-toolbar box :last-child {
+  border-radius: 0 6px 6px 0;
+}

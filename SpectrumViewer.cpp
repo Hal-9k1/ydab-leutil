@@ -5,12 +5,12 @@
 #include "UILoader.hpp"
 #include "Program.hpp"
 #include "Spectrum.hpp"
-#include "res/color-symbolic.svg.xmlmin.hpp"
-#include "res/loupe-plus-symbolic.svg.xmlmin.hpp"
-#include "res/loupe-reset-symbolic.svg.xmlmin.hpp"
-#include "res/hand-simplified-symbolic.svg.xmlmin.hpp"
-#include "res/settings-symbolic.svg.xmlmin.hpp"
-#include "res/code-symbolic.svg.xmlmin.hpp"
+#include "res/color-symbolic.svg.min.hpp"
+#include "res/loupe-plus-symbolic.svg.min.hpp"
+#include "res/loupe-reset-symbolic.svg.min.hpp"
+#include "res/hand-simplified-symbolic.svg.min.hpp"
+#include "res/settings-symbolic.svg.min.hpp"
+#include "res/code-symbolic.svg.min.hpp"
 
 #define MODE_PAN true
 #define MODE_ZOOM false
@@ -25,33 +25,33 @@ SpectrumViewer::SpectrumViewer(const UILoader &ui, ModelRepository &models, Navp
   cursorCrosshair = gdk_cursor_new_from_name("crosshair", nullptr);
   buttonAddResImage(
     GTK_BUTTON(ui["spectrum-absorbance"]),
-    pResourceFile_res_color_symbolic_svg_xmlmin,
-    resourceLength_res_color_symbolic_svg_xmlmin
+    pResourceFile_res_color_symbolic_svg_min,
+    resourceLength_res_color_symbolic_svg_min
   );
   buttonAddResImage(
     GTK_BUTTON(ui["spectrum-pan"]),
-    pResourceFile_res_hand_simplified_symbolic_svg_xmlmin,
-    resourceLength_res_hand_simplified_symbolic_svg_xmlmin
+    pResourceFile_res_hand_simplified_symbolic_svg_min,
+    resourceLength_res_hand_simplified_symbolic_svg_min
   );
   buttonAddResImage(
     GTK_BUTTON(ui["spectrum-zoom"]),
-    pResourceFile_res_loupe_plus_symbolic_svg_xmlmin,
-    resourceLength_res_loupe_plus_symbolic_svg_xmlmin
+    pResourceFile_res_loupe_plus_symbolic_svg_min,
+    resourceLength_res_loupe_plus_symbolic_svg_min
   );
   buttonAddResImage(
     GTK_BUTTON(ui["spectrum-reset-zoom"]),
-    pResourceFile_res_loupe_reset_symbolic_svg_xmlmin,
-    resourceLength_res_loupe_reset_symbolic_svg_xmlmin
+    pResourceFile_res_loupe_reset_symbolic_svg_min,
+    resourceLength_res_loupe_reset_symbolic_svg_min
   );
   buttonAddResImage(
     GTK_BUTTON(ui["spectrum-spectrometer"]),
-    pResourceFile_res_settings_symbolic_svg_xmlmin,
-    resourceLength_res_settings_symbolic_svg_xmlmin
+    pResourceFile_res_settings_symbolic_svg_min,
+    resourceLength_res_settings_symbolic_svg_min
   );
   buttonAddResImage(
     GTK_BUTTON(ui["spectrum-transform"]),
-    pResourceFile_res_code_symbolic_svg_xmlmin,
-    resourceLength_res_code_symbolic_svg_xmlmin
+    pResourceFile_res_code_symbolic_svg_min,
+    resourceLength_res_code_symbolic_svg_min
   );
   g_signal_connect(
     ui["spectrum-pan"],

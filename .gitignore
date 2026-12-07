@@ -3,3 +3,4 @@
 Makefile.localconfig
 /leutil
 res/*.hpp
+res/*.min

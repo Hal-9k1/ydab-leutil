@@ -14,7 +14,7 @@
 #include "SpectrumViewer.hpp"
 #include "ProgramEditor.hpp"
 #include "Module.hpp"
-#include "res/workspaceTab.ui.xmlmin.hpp"
+#include "res/workspaceTab.ui.min.hpp"
 
 #define NONE_ACTIVE -1
 
@@ -133,8 +133,8 @@ void Workspace::activateOrCreateTab(Tab tab)
   }
   tabs.push_back(tab);
   UILoader loader(
-    pResourceFile_res_workspaceTab_ui_xmlmin,
-    resourceLength_res_workspaceTab_ui_xmlmin
+    pResourceFile_res_workspaceTab_ui_min,
+    resourceLength_res_workspaceTab_ui_min
   );
   gtk_label_set_label(GTK_LABEL(loader["label"]), tab.first.c_str());
   gtk_image_set_from_paintable(
@@ -214,25 +214,15 @@ void Workspace::activateTab(int i)
 {
   if (activeTab != NONE_ACTIVE)
   {
-    gtk_widget_unset_state_flags(
-      gtk_widget_get_first_child(getTabWidgetByIndex(activeTab)),
-      GTK_STATE_FLAG_CHECKED
-    );
-    gtk_widget_unset_state_flags(
-      gtk_widget_get_last_child(getTabWidgetByIndex(activeTab)),
-      GTK_STATE_FLAG_CHECKED
+    gtk_widget_remove_css_class(
+      getTabWidgetByIndex(activeTab),
+      "yd-workspace-tab-active"
     );
   }
   activeTab = i;
-  gtk_widget_set_state_flags(
-    gtk_widget_get_first_child(getTabWidgetByIndex(activeTab)),
-    GTK_STATE_FLAG_CHECKED,
-    true
-  );
-  gtk_widget_set_state_flags(
-    gtk_widget_get_last_child(getTabWidgetByIndex(activeTab)),
-    GTK_STATE_FLAG_CHECKED,
-    true
+  gtk_widget_add_css_class(
+    getTabWidgetByIndex(activeTab),
+    "yd-workspace-tab-active"
   );
 }
 

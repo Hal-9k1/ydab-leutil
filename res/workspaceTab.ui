@@ -1,7 +1,7 @@
 <interface>
   <object id="tab" class="GtkBox">
     <style>
-      <class name="linked" />
+      <class name="yd-workspace-tab" />
     </style>
     <child>
       <object id="active-area" class="GtkButton">
