@@ -104,7 +104,7 @@ res/%.o: res/%
 
 # Deletes all generated files
 clean:
-	rm -rf javas $(obj) $(wildcard res/*.hpp) $(wildcard res/*.o) $(dep)
+	rm -rf leutil $(obj) $(wildcard res/*.hpp) $(wildcard res/*.o) $(dep)
 
 test: leutil
 	./leutil
