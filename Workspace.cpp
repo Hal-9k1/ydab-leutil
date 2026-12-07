@@ -14,7 +14,7 @@
 #include "SpectrumViewer.hpp"
 #include "ProgramEditor.hpp"
 #include "Module.hpp"
-#include "res/workspaceTab.ui.hpp"
+#include "res/workspaceTab.ui.xmlmin.hpp"
 
 #define NONE_ACTIVE -1
 
@@ -132,9 +132,15 @@ void Workspace::activateOrCreateTab(Tab tab)
     }
   }
   tabs.push_back(tab);
-  UILoader loader(pResourceFile_res_workspaceTab_ui, resourceLength_res_workspaceTab_ui);
+  UILoader loader(
+    pResourceFile_res_workspaceTab_ui_xmlmin,
+    resourceLength_res_workspaceTab_ui_xmlmin
+  );
   gtk_label_set_label(GTK_LABEL(loader["label"]), tab.first.c_str());
-  gtk_image_set_from_paintable(GTK_IMAGE(loader["icon"]), tab.second ? programIcon : spectrumIcon);
+  gtk_image_set_from_paintable(
+    GTK_IMAGE(loader["icon"]),
+    tab.second ? programIcon : spectrumIcon
+  );
   g_signal_connect(
     loader["active-area"],
     "clicked",

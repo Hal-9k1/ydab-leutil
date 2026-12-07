@@ -8,9 +8,9 @@
 #include "ModelRepository.hpp"
 #include "Workspace.hpp"
 #include "UILoader.hpp"
-#include "res/navpaneItem.ui.hpp"
-#include "res/text2-symbolic.svg.hpp"
-#include "res/applications-science-symbolic.svg.hpp"
+#include "res/navpaneItem.ui.xmlmin.hpp"
+#include "res/text2-symbolic.svg.xmlmin.hpp"
+#include "res/applications-science-symbolic.svg.xmlmin.hpp"
 
 #define DEPTH_PROGRAM 0
 #define DEPTH_EXPERIMENT 1
@@ -40,8 +40,8 @@ Navpane::Navpane(
     spectrumIcon(spectrumIcon)
 {
   experimentIcon = createResTexture(
-    pResourceFile_res_applications_science_symbolic_svg,
-    resourceLength_res_applications_science_symbolic_svg
+    pResourceFile_res_applications_science_symbolic_svg_xmlmin,
+    resourceLength_res_applications_science_symbolic_svg_xmlmin
   );
   revealer = GTK_REVEALER(ui["navpane-revealer"]);
   navtree = GTK_LIST_VIEW(ui["navpane"]);
@@ -84,8 +84,8 @@ Navpane::Navpane(
   );
   buttonAddResImage(
     GTK_BUTTON(ui["navpane-rename"]),
-    pResourceFile_res_text2_symbolic_svg,
-    resourceLength_res_text2_symbolic_svg
+    pResourceFile_res_text2_symbolic_svg_xmlmin,
+    resourceLength_res_text2_symbolic_svg_xmlmin
   );
   initializeTreeModel();
   gtk_list_view_set_factory(navtree, itemFactory);
@@ -266,7 +266,10 @@ GListModel *Navpane::onTreeListExploreChildren(gpointer item)
 
 void Navpane::onListItemSetup(GtkListItem *li)
 {
-  UILoader loader(pResourceFile_res_navpaneItem_ui, resourceLength_res_navpaneItem_ui);
+  UILoader loader(
+    pResourceFile_res_navpaneItem_ui_xmlmin,
+    resourceLength_res_navpaneItem_ui_xmlmin
+  );
   gtk_list_item_set_child(li, GTK_WIDGET(loader["item"]));
 }
 

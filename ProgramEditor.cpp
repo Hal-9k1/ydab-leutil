@@ -12,7 +12,7 @@
 #include "ScaleOffset.hpp"
 #include "UILoader.hpp"
 #include "Vec2.hpp"
-#include "res/refresh-symbolic.svg.hpp"
+#include "res/refresh-symbolic.svg.xmlmin.hpp"
 
 ProgramEditor::ProgramEditor(
   const UILoader &ui,
@@ -31,8 +31,8 @@ ProgramEditor::ProgramEditor(
 {
   buttonAddResImage(
     GTK_BUTTON(ui["program-reset-module"]),
-    pResourceFile_res_refresh_symbolic_svg,
-    resourceLength_res_refresh_symbolic_svg
+    pResourceFile_res_refresh_symbolic_svg_xmlmin,
+    resourceLength_res_refresh_symbolic_svg_xmlmin
   );
   gtk_drawing_area_set_draw_func(
     canvas,

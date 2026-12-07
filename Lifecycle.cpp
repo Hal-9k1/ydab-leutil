@@ -14,10 +14,10 @@
 #include "UILoader.hpp"
 #include "Program.hpp"
 #include "Spectrum.hpp"
-#include "res/main.ui.hpp"
-#include "res/dialogs.ui.hpp"
-#include "res/charge-symbolic.svg.hpp"
-#include "res/list-symbolic.svg.hpp"
+#include "res/main.ui.xmlmin.hpp"
+#include "res/dialogs.ui.xmlmin.hpp"
+#include "res/charge-symbolic.svg.xmlmin.hpp"
+#include "res/list-symbolic.svg.xmlmin.hpp"
 
 #define CREATE_ENTRY(name, methodName, value) \
   { name, callback<&Lifecycle::methodName>, nullptr, value, nullptr, {0}}
@@ -68,19 +68,19 @@ Lifecycle::~Lifecycle() = default;
 
 void Lifecycle::init()
 {
-  UILoader ui(pResourceFile_res_main_ui, resourceLength_res_main_ui);
+  UILoader ui(pResourceFile_res_main_ui_xmlmin, resourceLength_res_main_ui_xmlmin);
   win = GTK_WINDOW(ui["window"]);
   gtk_window_set_application(win, app);
   gtk_menu_button_set_menu_model(GTK_MENU_BUTTON(ui["menuBtn"]), G_MENU_MODEL(ui["menu"]));
   pMsgBox = std::make_unique<MessageBox>(win);
   pModule = std::make_unique<Module>(win);
   GdkPaintable *programIcon = createResTexture(
-    pResourceFile_res_list_symbolic_svg,
-    resourceLength_res_list_symbolic_svg
+    pResourceFile_res_list_symbolic_svg_xmlmin,
+    resourceLength_res_list_symbolic_svg_xmlmin
   );
   GdkPaintable *spectrumIcon = createResTexture(
-    pResourceFile_res_charge_symbolic_svg,
-    resourceLength_res_charge_symbolic_svg
+    pResourceFile_res_charge_symbolic_svg_xmlmin,
+    resourceLength_res_charge_symbolic_svg_xmlmin
   );
   pNavpane = std::make_unique<Navpane>(ui, models, programIcon, spectrumIcon);
   pWorkspace = std::make_unique<Workspace>(
@@ -117,7 +117,7 @@ void Lifecycle::init()
   pNavpane->bindNotEmpty(G_OBJECT(g_action_map_lookup_action(map, "deleteActive")), "enabled");
   pNavpane->bindNotEmpty(G_OBJECT(g_action_map_lookup_action(map, "saveActive")), "enabled");
 
-  UILoader dialogs(pResourceFile_res_dialogs_ui, resourceLength_res_dialogs_ui);
+  UILoader dialogs(pResourceFile_res_dialogs_ui_xmlmin, resourceLength_res_dialogs_ui_xmlmin);
   chooseObjectDialog = GTK_FILE_DIALOG(dialogs["chooseAll"]);
   g_object_ref(chooseObjectDialog);
   chooseProgramDialog = GTK_FILE_DIALOG(dialogs["chooseProgram"]);
