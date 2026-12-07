@@ -4,6 +4,8 @@
 #include "Command.hpp"
 #include "Vec2.hpp"
 
+class ScaleOffset;
+
 class CommandBuffer
 {
 public:
@@ -15,7 +17,7 @@ public:
   bool includesRect(const Vec2 &pos, const Vec2 &size) const;
   void setSelected(int idx);
   void unselect();
-  void draw(cairo_t *xr, float xScale, float yScale) const;
+  void draw(cairo_t *xr, const ScaleOffset &tfm) const;
   void encode(std::vector<std::uint8_t> &buf) const;
 
 private:

@@ -1,7 +1,11 @@
 #pragma once
 #include <gtk/gtk.h>
 #include <string>
+#include <optional>
+#include <memory>
 #include "Command.hpp"
+#include "Animation.hpp"
+#include "Vec2.hpp"
 
 class ModelRepository;
 class Navpane;
@@ -18,20 +22,24 @@ public:
     Navpane &navpane,
     Module &mod
   );
-  void open(Program &program);
-  void openGhost(const std::string &name);
+  void open(const std::string &name);
   void updatePath();
 
 private:
   ModelRepository &models;
   Navpane &navpane;
   Module &mod;
+  const std::string *pCurProgramName;
   GtkDrawingArea *canvas;
+  Animation centerViewAnim;
   GtkLabel *filePathLabel;
-  Program *pCurProgram;
   std::vector<Command *> selection;
   std::vector<Command> transientSelection;
+  Vec2 viewCenter;
+  float viewZoom;
+  Vec2 preAnimViewCenter;
   
+  void onDraw(cairo_t *xr, int width, int height);
   void run();
   void centerView();
   void selectNextArbitrary();

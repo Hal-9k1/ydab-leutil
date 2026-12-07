@@ -35,6 +35,24 @@ void Program::clearPath()
   filePath.reset();
 }
 
+std::vector<std::uint8_t> Program::encode()
+{
+  std::vector<std::uint8_t> byteBuf;
+  for (const CommandBuffer &buf : bufs)
+  {
+    buf.encode(byteBuf);
+  }
+  return byteBuf;
+}
+
+void Program::draw(cairo_t *xr, const ScaleOffset &tfm) const
+{
+  for (const CommandBuffer &buf : bufs)
+  {
+    buf.draw(xr, tfm);
+  }
+}
+
 std::string readProgramFileHeader(std::istream &stream)
 {
   auto pos = stream.tellg();

@@ -4,6 +4,7 @@
 #include <vector>
 #include "Command.hpp"
 #include "Vec2.hpp"
+#include "ScaleOffset.hpp"
 
 #define CMD_PUSH 1
 
@@ -29,18 +30,26 @@ bool CommandBuffer::includesRect(const Vec2 &pos, const Vec2 &size) const
 
 void CommandBuffer::setSelected(int idx)
 {
-  (void)idx;
+  if (idx == SELECT_WHOLE)
+  {
+    selected = true;
+  }
+  else
+  {
+    selectedCmds[idx] = true;
+  }
 }
 
 void CommandBuffer::unselect()
 {
+  selectedCmds.assign(selectedCmds.size(), false);
+  selected = false;
 }
 
-void CommandBuffer::draw(cairo_t *xr, float xScale, float yScale) const
+void CommandBuffer::draw(cairo_t *xr, const ScaleOffset &tfm) const
 {
   (void)xr;
-  (void)xScale;
-  (void)yScale;
+  (void)tfm;
 }
 
 void CommandBuffer::encode(std::vector<std::uint8_t> &buf) const
