@@ -176,7 +176,10 @@
                     </child>
                     <child>
                       <!-- spectrum canvas -->
-                      <object id="spectrum-canvas" class="GtkDrawingArea" />
+                      <object id="spectrum-canvas" class="GtkDrawingArea">
+                        <property name="vexpand">1</property>
+                        <property name="hexpand">1</property>
+                      </object>
                     </child>
                   </object>
                 </child>
@@ -270,7 +273,10 @@
                     </child>
                     <child>
                       <!-- editor canvas -->
-                      <object id="editor-canvas" class="GtkDrawingArea" />
+                      <object id="editor-canvas" class="GtkDrawingArea">
+                        <property name="vexpand">1</property>
+                        <property name="hexpand">1</property>
+                      </object>
                     </child>
                   </object>
                 </child>

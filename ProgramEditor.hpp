@@ -29,15 +29,15 @@ private:
   ModelRepository &models;
   Navpane &navpane;
   Module &mod;
-  const std::string *pCurProgramName;
   GtkDrawingArea *canvas;
   Animation centerViewAnim;
   GtkLabel *filePathLabel;
-  std::vector<Command *> selection;
-  std::vector<Command> transientSelection;
   Vec2 viewCenter;
   float viewZoom;
   Vec2 preAnimViewCenter;
+  std::optional<std::string> curProgramName;
+  std::vector<Command *> selection;
+  std::vector<Command> transientSelection;
   
   void onDraw(cairo_t *xr, int width, int height);
   void run();

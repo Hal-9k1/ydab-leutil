@@ -7,12 +7,11 @@ class Module
 {
 public:
   Module(GtkWindow *parentWin);
-  void openConfigDialog();
+  void openConfigDialog() const;
   bool sendCommands(const std::vector<std::uint8_t> buf);
   bool sendSignal(std::uint8_t data);
   bool sendCancel();
 
 private:
   GtkWindow *parentWin;
-  GtkWindow *win;
 };

@@ -22,10 +22,12 @@ ProgramEditor::ProgramEditor(
 ) : models(models),
     navpane(navpane),
     mod(mod),
-    pCurProgramName(nullptr),
     canvas(GTK_DRAWING_AREA(ui["editor-canvas"])),
     centerViewAnim(GTK_WIDGET(canvas), 0.5f, true),
-    filePathLabel(GTK_LABEL(ui["program-file-path"]))
+    filePathLabel(GTK_LABEL(ui["program-file-path"])),
+    viewCenter{0, 0},
+    viewZoom(0),
+    preAnimViewCenter{0, 0}
 {
   buttonAddResImage(
     GTK_BUTTON(ui["program-reset-module"]),
@@ -47,18 +49,19 @@ ProgramEditor::ProgramEditor(
 // TODO literally this whole class
 void ProgramEditor::open(const std::string &name)
 {
-  pCurProgramName = &name;
+  curProgramName = name;
+  gtk_widget_queue_draw(GTK_WIDGET(canvas));
 }
 
 void ProgramEditor::updatePath()
 {
   std::string path = "[not saved]";
   if (
-    pCurProgramName &&
-    models.programExists(*pCurProgramName) &&
-    models.getProgram(*pCurProgramName).getFilePath()
+    curProgramName &&
+    models.programExists(*curProgramName) &&
+    models.getProgram(*curProgramName).getFilePath()
   ) {
-    path = *models.getProgram(*pCurProgramName).getFilePath();
+    path = *models.getProgram(*curProgramName).getFilePath();
   }
   setAbridgedLabel(filePathLabel, path);
 }
@@ -72,42 +75,56 @@ void ProgramEditor::onDraw(cairo_t *xr, int width, int height)
     viewCenter.y = f * preAnimViewCenter.y;
   }
   float ar = (float)width / height;
+  Vec2 scale
+  {
+    std::fmaxf(1.0f, 1.0f / ar) * width,
+    std::fmaxf(1.0f, ar) * height
+  };
   ScaleOffset tfm
   {
+    scale,
     {
-      std::fmaxf(1.0f, 1.0f / ar) * width,
-      std::fmaxf(1.0f, ar) * height
-    },
-    viewCenter
+      (viewCenter.x - 0.5f) * scale.x + width / 2,
+      (viewCenter.y - 0.5f) * scale.y + height / 2
+    }
   };
-  if (pCurProgramName && models.programExists(*pCurProgramName))
+  if (curProgramName && models.programExists(*curProgramName))
   {
-    Program &program = models.getProgram(*pCurProgramName);
+    Program &program = models.getProgram(*curProgramName);
     (void)program; // TODO
   }
   else
   {
     // TODO: Switch away from Cairo's "toy text API" to whatever GTK is linked with
-    cairo_select_font_face(xr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
-    cairo_set_font_size(xr, 52.0f);
-    const char *text = "Program is referenced by an open spectrum, but is not loaded.\n"
-      "To edit or view, open the program from a file.";
+    const char *text;
     cairo_text_extents_t extents;
+    Vec2 centerPos = tfm.apply({0.5f, 0.5f});
+    float x;
+    float y;
+    cairo_set_source_rgb(xr, 0.0f, 0.0f, 0.0f);
+    cairo_select_font_face(xr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
+    cairo_set_font_size(xr, 16.0f);
+
+    text = "Program is referenced by an open spectrum, but is not loaded.";
     cairo_text_extents(xr, text, &extents);
-    Vec2 pos = tfm.apply({
-      0.5f - (float)(extents.width / 2 + extents.x_bearing),
-      0.5f - (float)(extents.height / 2 + extents.y_bearing)
-    });
-    cairo_move_to(xr, pos.x, pos.y);
+    x = centerPos.x - (float)(extents.width / 2 + extents.x_bearing);
+    y = centerPos.y;
+    cairo_move_to(xr, x, y);
+    cairo_show_text(xr, text);
+    y -= 1.2f * extents.y_bearing;
+    text = "To edit or view, open the program from a file.";
+    cairo_text_extents(xr, text, &extents);
+    x = centerPos.x - (float)(extents.width / 2 + extents.x_bearing);
+    cairo_move_to(xr, x, y);
     cairo_show_text(xr, text);
   }
 }
 
 void ProgramEditor::run()
 {
-  if (pCurProgramName && models.programExists(*pCurProgramName))
+  if (curProgramName && models.programExists(*curProgramName))
   {
-    mod.sendCommands(models.getProgram(*pCurProgramName).encode());
+    mod.sendCommands(models.getProgram(*curProgramName).encode());
   }
   else
   {
