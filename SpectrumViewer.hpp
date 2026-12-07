@@ -17,10 +17,15 @@ public:
 private:
   ModelRepository &models;
   Navpane &navpane;
-  GtkDrawingArea *canvas;
   Spectrum *pCurSpectrum;
+  bool interactionMode;
+  GtkDrawingArea *canvas;
   GtkLabel *filePathLabel;
+  GdkCursor *cursorGrab;
+  GdkCursor *cursorGrabbing;
+  GdkCursor *cursorCrosshair;
 
+  void onInteractionModeChange(bool mode);
   void zoomSpan(float min, float max);
   void zoomArea(float x0, float y0, float x1, float y1);
   void resetZoom();

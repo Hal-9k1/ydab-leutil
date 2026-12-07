@@ -6,24 +6,42 @@
 #include "Program.hpp"
 #include "Spectrum.hpp"
 #include "res/color-symbolic.svg.hpp"
-#include "res/loupe-large-symbolic.svg.hpp"
+#include "res/loupe-plus-symbolic.svg.hpp"
+#include "res/loupe-reset-symbolic.svg.hpp"
+#include "res/hand-simplified-symbolic.svg.hpp"
 #include "res/settings-symbolic.svg.hpp"
 #include "res/code-symbolic.svg.hpp"
+
+#define MODE_PAN true
+#define MODE_ZOOM false
 
 SpectrumViewer::SpectrumViewer(const UILoader &ui, ModelRepository &models, Navpane &navpane)
   : models(models), navpane(navpane), pCurSpectrum(nullptr)
 {
   canvas = GTK_DRAWING_AREA(ui["spectrum-canvas"]);
   filePathLabel = GTK_LABEL(ui["spectrum-file-path"]);
+  cursorGrab = gdk_cursor_new_from_name("grab", nullptr);
+  cursorGrabbing = gdk_cursor_new_from_name("grabbing", nullptr);
+  cursorCrosshair = gdk_cursor_new_from_name("crosshair", nullptr);
   buttonAddResImage(
     GTK_BUTTON(ui["spectrum-absorbance"]),
     pResourceFile_res_color_symbolic_svg,
     resourceLength_res_color_symbolic_svg
   );
   buttonAddResImage(
+    GTK_BUTTON(ui["spectrum-pan"]),
+    pResourceFile_res_hand_simplified_symbolic_svg,
+    resourceLength_res_hand_simplified_symbolic_svg
+  );
+  buttonAddResImage(
+    GTK_BUTTON(ui["spectrum-zoom"]),
+    pResourceFile_res_loupe_plus_symbolic_svg,
+    resourceLength_res_loupe_plus_symbolic_svg
+  );
+  buttonAddResImage(
     GTK_BUTTON(ui["spectrum-reset-zoom"]),
-    pResourceFile_res_loupe_large_symbolic_svg,
-    resourceLength_res_loupe_large_symbolic_svg
+    pResourceFile_res_loupe_reset_symbolic_svg,
+    resourceLength_res_loupe_reset_symbolic_svg
   );
   buttonAddResImage(
     GTK_BUTTON(ui["spectrum-spectrometer"]),
@@ -34,6 +52,17 @@ SpectrumViewer::SpectrumViewer(const UILoader &ui, ModelRepository &models, Navp
     GTK_BUTTON(ui["spectrum-transform"]),
     pResourceFile_res_code_symbolic_svg,
     resourceLength_res_code_symbolic_svg
+  );
+  g_signal_connect(
+    ui["spectrum-pan"],
+    "toggled",
+    G_CALLBACK(+[](GtkToggleButton *btn, gpointer userdata)
+    {
+      static_cast<SpectrumViewer *>(userdata)->onInteractionModeChange(
+        gtk_toggle_button_get_active(btn)
+      );
+    }),
+    this
   );
   g_signal_connect(
     ui["spectrum-reset-zoom"],
@@ -54,6 +83,7 @@ SpectrumViewer::SpectrumViewer(const UILoader &ui, ModelRepository &models, Navp
     this
   );
   updatePath();
+  onInteractionModeChange(MODE_PAN);
 }
 
 void SpectrumViewer::open(Spectrum &spectrum)
@@ -70,6 +100,12 @@ void SpectrumViewer::updatePath()
     path = *pCurSpectrum->getFilePath();
   }
   setAbridgedLabel(filePathLabel, path);
+}
+
+void SpectrumViewer::onInteractionModeChange(bool mode)
+{
+  gtk_widget_set_cursor(GTK_WIDGET(canvas), mode == MODE_PAN ? cursorGrab : cursorCrosshair);
+  interactionMode = mode;
 }
 
 void SpectrumViewer::zoomSpan(float min, float max)
